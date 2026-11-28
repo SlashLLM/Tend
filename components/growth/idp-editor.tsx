@@ -1,7 +1,9 @@
 'use client';
-import { CheckCircle2, CircleDashed, Loader2, Plus, Trash2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { CheckCircle2, CircleDashed, Loader2, Plus, Radio, Trash2 } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from '@/i18n/navigation';
+import { useCoEdit } from '@/lib/realtime/use-co-edit';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,11 +19,54 @@ type Props = {
   viewer: 'educator' | 'leader';
   indicatorOptions: { code: string; name: string }[];
   educatorName: string;
+  /** The person editing, for live co-editing presence. */
+  me?: { id: string; name: string };
 };
 
 /** IDP co-creation (PRD M3.2): educator and leader edit the same draft, then both confirm. */
-export function IdpEditor({ plan, viewer, indicatorOptions, educatorName }: Props) {
-  const [pending, start] = useTransition();
+export function IdpEditor({ plan: fromServer, viewer, indicatorOptions, educatorName, me }: Props) {
+  const router = useRouter();
+  const locale = useLocale();
+  // The editor keeps its own copy of the draft and re-reads it from /api/plans/…/draft after every
+  // save (its own or a co-editor's). Re-rendering the page through the router proved unreliable in
+  // production — a refresh could stall and every later one queued behind it — so co-editing does
+  // not depend on it. A newer copy from the server (a page render) still replaces this one.
+  const [plan, setPlan] = useState(fromServer);
+  const reloading = useRef(0);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => void (mounted.current = false);
+  }, []);
+  const reload = useCallback(async () => {
+    const mine = ++reloading.current;
+    try {
+      const res = await fetch(`/api/plans/${fromServer.educator_id}/draft?locale=${locale}`, { cache: 'no-store' });
+      if (!res.ok || mine !== reloading.current) return;
+      const { draft } = (await res.json()) as { draft: IdpView | null };
+      if (draft && draft.id === fromServer.id) setPlan(draft);
+      else {
+        // Confirmed by both (now the active plan) or replaced: the page itself changes shape.
+        router.refresh();
+        setTimeout(() => { if (mounted.current && mine === reloading.current) window.location.reload(); }, 4000);
+      }
+    } catch {
+      /* offline: the next save or co-editor change re-reads it */
+    }
+  }, [fromServer.educator_id, fromServer.id, locale, router]);
+  // A page render can arrive late (a save's response is still streaming after the co-editor's next
+  // save), so it never overwrites the editor's copy directly: a different plan is taken as is, the
+  // same plan is re-read to get its latest state.
+  const shownId = useRef(fromServer.id);
+  useEffect(() => {
+    if (fromServer.id !== shownId.current) {
+      shownId.current = fromServer.id;
+      setPlan(fromServer);
+    } else void reload();
+  }, [fromServer, reload]);
+  // Plain busy state, not useTransition: the save must not be entangled with the router's own
+  // transition, which in production sometimes never commits the update after a server action.
+  const [pending, setPending] = useState(false);
   const t = useTranslations('idp');
   const tw = useTranslations('workspace');
   const [newCode, setNewCode] = useState('');
@@ -29,21 +74,36 @@ export function IdpEditor({ plan, viewer, indicatorOptions, educatorName }: Prop
   const editable = plan.status === 'draft';
   const iConfirmed = viewer === 'educator' ? plan.educator_confirmed_at : plan.leader_confirmed_at;
 
+  // Live co-editing (PRD M3): who else has this plan open; their screens refresh after each save.
+  const self = useMemo(() => (me ? { id: me.id, name: me.name } : null), [me?.id, me?.name]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Someone else saved: re-read the draft.
+  const { others, notify } = useCoEdit(plan.id, plan.status === 'draft' ? self : null, reload);
+
   const run = (fn: () => Promise<unknown>, ok?: string) =>
-    start(async () => {
+    void (async () => {
+      setPending(true);
       try {
         await fn();
+        notify();
+        await reload();
         if (ok) toast.success(ok);
       } catch (e) {
         console.error(e);
         toast.error(tw('error'));
+      } finally {
+        setPending(false);
       }
-    });
+    })();
 
   const used = new Set(plan.goals.map((g) => g.indicator.code));
 
   return (
     <div className="grid gap-4">
+      {others.length > 0 && (
+        <p role="status" className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 text-sm">
+          <Radio className="size-4 text-primary" aria-hidden /> {t('coEditing', { names: others.map((o) => o.name).join(', ') })}
+        </p>
+      )}
       <ol className="grid gap-3">
         {plan.goals.map((g, i) => (
           <li key={g.id} className="tend-card grid gap-4 p-5">

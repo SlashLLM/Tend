@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { expectNoHorizontalScroll, signInAs } from './helpers';
 
 test.describe.serial('Day 2 · needs analysis → Growth Snapshot → co-created IDP', () => {
@@ -8,7 +8,12 @@ test.describe.serial('Day 2 · needs analysis → Growth Snapshot → co-created
     await page.goto('/zh/growth');
     await expect(page.getByRole('heading', { name: '从需求分析开始' })).toBeVisible();
     await page.getByRole('link', { name: /开始我的需求分析/ }).click();
-    await expect(page.getByText('1 / 32')).toBeVisible();
+    // Adaptive (PRD M2): an area skips its second scenario when self-view and the first scenario agree,
+    // so the total can shrink below 32 as she answers.
+    const progress = page.getByText(/^\d+ \/ \d+$/);
+    const position = async () => Number(((await progress.textContent()) ?? '0').split('/')[0]);
+    const total = async () => Number(((await progress.textContent()) ?? '0').split('/')[1]);
+    await expect(progress).toHaveText(/^1 \/ 32$/);
 
     const answerCurrent = async () => {
       const card = page.locator('section.tend-card');
@@ -17,17 +22,27 @@ test.describe.serial('Day 2 · needs analysis → Growth Snapshot → co-created
     // answer 10, leave, come back → resumes at 11
     for (let i = 1; i <= 10; i++) {
       await answerCurrent();
-      await expect(page.getByText(`${i + 1} / 32`)).toBeVisible();
+      await expect(progress).toHaveText(new RegExp(`^${i + 1} / \\d+$`));
     }
     await page.goto('/zh/home');
     await page.goto('/zh/growth/needs-analysis');
-    await expect(page.getByText('11 / 32')).toBeVisible();
+    await expect(progress).toHaveText(/^11 \/ \d+$/);
     await expectNoHorizontalScroll(page);
-    for (let i = 11; i <= 32; i++) {
+    const snapshot = page.getByRole('button', { name: /查看我的成长概览/ });
+    // isEnabled() would wait for a button that is not there yet; count first
+    const ready = async () => (await snapshot.count()) > 0 && (await snapshot.isEnabled());
+    for (let guard = 0; guard < 40 && !(await ready()); guard++) {
+      const at = await position();
       await answerCurrent();
-      if (i < 32) await expect(page.getByText(`${i + 1} / 32`)).toBeVisible();
+      // a tap can land before this streamed page has hydrated; tap again if nothing moved
+      await expect(async () => {
+        const moved = (await position()) > at || (await ready());
+        if (!moved) await answerCurrent();
+        expect(moved).toBe(true);
+      }).toPass({ intervals: [2_500, 4_000, 6_000], timeout: 30_000 });
     }
-    await page.getByRole('button', { name: /查看我的成长概览/ }).click();
+    expect(await total()).toBeLessThanOrEqual(32);
+    await snapshot.click();
     await expect(page).toHaveURL(/\/zh\/growth\/snapshot$/);
     await expect(page.getByRole('heading', { name: '你正在成长的方向' })).toBeVisible();
     await expect(page.getByRole('heading', { name: /强项/ })).toBeVisible();

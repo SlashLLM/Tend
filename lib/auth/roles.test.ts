@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canAccess, demoSignInAllowed, homePathFor, leaderCentres, primaryArea, safeNext, type Membership } from './roles';
+import { canAccess, demoSignInAllowed, homePathFor, isMentorOnly, leaderCentres, primaryArea, safeNext, type Membership } from './roles';
 
 const m = (role: Membership['role'], centre: string | null = 'c1'): Membership => ({ role, centre_id: role === 'hq' || role === 'admin' ? null : centre });
 
@@ -68,4 +68,16 @@ describe('safeNext (no open redirects after login)', () => {
     ['/redirect?to=https://evil.com', '/'],
     ['javascript:alert(1)', '/'],
   ])('%s → %s', (input, out) => expect(safeNext(input as string | null)).toBe(out));
+});
+
+describe('mentors (PRD M4: observe under leader rules)', () => {
+  const mentor: Membership[] = [{ role: 'mentor', centre_id: 'c1' }];
+  it('a mentor-only person lands on Observe and is limited; a leader who also mentors is not', () => {
+    expect(isMentorOnly(mentor)).toBe(true);
+    expect(homePathFor(mentor)).toBe('/observe');
+    expect(canAccess('leader', mentor)).toBe(true);
+    const both: Membership[] = [...mentor, { role: 'leader', centre_id: 'c1' }];
+    expect(isMentorOnly(both)).toBe(false);
+    expect(homePathFor(both)).toBe('/today');
+  });
 });

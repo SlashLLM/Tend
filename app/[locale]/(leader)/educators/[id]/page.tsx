@@ -15,14 +15,20 @@ import { createClient } from '@/lib/supabase/server';
 import { Suggestions } from './suggestions';
 import { CoachDigest } from './coach-digest';
 import { ProposedActions } from './proposed-actions';
+import { PlanHistory } from '@/components/growth/plan-history';
 import { pageTitle } from '@/lib/i18n/meta';
+import { redirect as goTo } from 'next/navigation';
+import { isMentorOnly } from '@/lib/auth/roles';
+import { getSession } from '@/lib/auth/session';
 
 export const generateMetadata = pageTitle('educator360');
 
 
 export default async function Educator360({ params }: { params: Promise<{ id: string }> }) {
+  if (isMentorOnly((await getSession())!.memberships)) goTo('/observe');
   const { id } = await params;
   const supabase = await createClient();
+  const me = (await getSession())!;
   const locale = await getLocale();
   const area = (code: string) => areaName(locale, code, SUBDOMAIN_NAMES[code] ?? code);
   const t = await getTranslations('e360');
@@ -55,7 +61,8 @@ export default async function Educator360({ params }: { params: Promise<{ id: st
     <>
       <Link href="/educators" className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" aria-hidden /> {t('back')}</Link>
       <PageHeader dateline={t('dateline', { title: prof?.title?.name ?? te('educator'), years: prof?.years_experience != null ? te('years', { n: prof.years_experience }) : '—' })} title={person.full_name}
-        subtitle={t('subtitle', { tried: (tried ?? []).length, shared: (obs ?? []).filter((o) => ['shared', 'acknowledged', 'discussed'].includes(o.status)).length })} />
+        subtitle={t('subtitle', { tried: (tried ?? []).length, shared: (obs ?? []).filter((o) => ['shared', 'acknowledged', 'discussed'].includes(o.status)).length })}
+        actions={<Link href={`/educators/${id}/summary`} className="inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline">{t('summaryLink')}</Link>} />
 
       {mySuggestions.length > 0 && (
         <section className="mb-8" aria-labelledby="sugg">
@@ -69,7 +76,7 @@ export default async function Educator360({ params }: { params: Promise<{ id: st
           {plans.draft && (
             <section aria-labelledby="draft">
               <SectionTitle id="draft">{t('draftPlan', { name: person.full_name.split(' ')[0] })}</SectionTitle>
-              <IdpEditor plan={plans.draft} viewer="leader" indicatorOptions={(indicators ?? []).map((i) => ({ code: i.code, name: indicatorName(locale, i.code, i.name) }))} educatorName={person.full_name} />
+              <IdpEditor plan={plans.draft} viewer="leader" indicatorOptions={(indicators ?? []).map((i) => ({ code: i.code, name: indicatorName(locale, i.code, i.name) }))} educatorName={person.full_name} me={{ id: me.userId, name: me.profile.full_name }} />
             </section>
           )}
           <section aria-labelledby="goals">
@@ -110,6 +117,7 @@ export default async function Educator360({ params }: { params: Promise<{ id: st
               </div>
             </section>
           )}
+          <PlanHistory supabase={supabase} educatorId={id} locale={locale} viewer="leader" />
         </div>
 
         <aside className="grid content-start gap-6">

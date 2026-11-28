@@ -1,7 +1,7 @@
 'use client';
 import { ArrowLeft, ArrowRight, Footprints, Loader2, PenLine, ShieldCheck, Sprout, Target } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { completeOnboarding } from '@/app/actions/onboarding';
@@ -9,6 +9,7 @@ import { savePreferences } from '@/app/actions/admin';
 import { LOCALE_META, LOCALES, type Locale } from '@/i18n/routing';
 import { ONBOARDING_STEPS } from '@/lib/onboarding';
 import { cn } from '@/lib/utils';
+import { useBusy } from '@/lib/use-busy';
 
 const SLIDES = [
   { key: 'growth', Icon: Sprout },
@@ -25,7 +26,7 @@ export function OnboardingFlow(p: { start: number; returning: boolean; locale: L
   const [scale, setScale] = useState(p.textScale);
   const [slide, setSlide] = useState(0);
   const [ack, setAck] = useState(false);
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const heading = useRef<HTMLHeadingElement>(null);
   const name = ONBOARDING_STEPS[step];
 

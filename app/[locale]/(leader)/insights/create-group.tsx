@@ -1,12 +1,13 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { createLearningGroup } from '@/app/actions/insights';
+import { useBusy } from '@/lib/use-busy';
 
 export function CreateGroup(p: { centreId: string; name: string; subdomain: string; memberIds: string[]; leadIds: string[]; pdActivityId: string | null }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('insights');
   return (
     <Button size="sm" variant="outline" className="min-h-11 justify-self-start" disabled={pending || p.memberIds.length === 0}

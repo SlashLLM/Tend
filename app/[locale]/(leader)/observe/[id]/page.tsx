@@ -18,7 +18,7 @@ export default async function ObservePage({ params }: { params: Promise<{ id: st
   const locale = await getLocale();
   const { data: o } = await supabase
     .from('observation')
-    .select('id, title, status, scheduled_at, capture_started_at, focus_goal_ids, focus_note, educator_id, educator:educator_id(full_name), class:class_id(name)')
+    .select('id, title, status, scheduled_at, capture_started_at, focus_goal_ids, focus_note, educator_id, educator:educator_id(full_name), class:class_id(name, ambient_audio_consent)')
     .eq('id', id)
     .maybeSingle();
   if (!o) notFound();
@@ -35,14 +35,16 @@ export default async function ObservePage({ params }: { params: Promise<{ id: st
   const brief = focus.length ? focus : all.slice(0, 1);
   const { data: last } = await supabase
     .from('tag')
-    .select('level, indicator_id, observation:observation_id!inner(scheduled_at, educator_id, status)')
+    .select('level, indicator:indicator_id!inner(code), observation:observation_id!inner(scheduled_at, educator_id, status)')
     .eq('observation.educator_id', o.educator_id)
     .in('observation.status', ['shared', 'acknowledged', 'discussed'])
     .eq('state', 'accepted')
-    .in('indicator_id', brief.map((g) => g.indicator.id));
+    // by code: history survives a framework update (tags keep the version they were made with)
+    .in('indicator.code', brief.map((g) => g.indicator.code));
   const lastFor = (indId: string) => {
-    const rows = ((last ?? []) as unknown as { level: number; indicator_id: string; observation: { scheduled_at: string } }[])
-      .filter((r) => r.indicator_id === indId)
+    const code = brief.find((g) => g.indicator.id === indId)?.indicator.code;
+    const rows = ((last ?? []) as unknown as { level: number; indicator: { code: string }; observation: { scheduled_at: string } }[])
+      .filter((r) => r.indicator.code === code)
       .sort((a, b) => b.observation.scheduled_at.localeCompare(a.observation.scheduled_at));
     if (!rows.length) return t('notYet');
     const weeks = Math.max(1, Math.round((Date.now() - new Date(rows[0].observation.scheduled_at).getTime()) / (7 * 86_400_000)));
@@ -84,7 +86,8 @@ export default async function ObservePage({ params }: { params: Promise<{ id: st
         initialStatus={o.status as 'scheduled' | 'capturing'}
         elapsedMs={o.capture_started_at ? Math.max(0, Date.now() - Date.parse(o.capture_started_at)) : null}
         demo={process.env.DEMO_MODE === '1'}
-        liveTranscription={aiMode() === 'luna'}
+        liveTranscription={aiMode() === 'ai'}
+        ambientAllowed={!!(o.class as unknown as { ambient_audio_consent?: boolean } | null)?.ambient_audio_consent}
       />
     </div>
   );

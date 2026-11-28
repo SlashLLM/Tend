@@ -7,6 +7,8 @@ import { IndicatorTag } from '@/components/tend/indicator-tag';
 import { LevelStones } from '@/components/tend/level-stones';
 import { PageHeader, SectionTitle } from '@/components/tend/page-header';
 import { getSession } from '@/lib/auth/session';
+import { PlanHistory } from '@/components/growth/plan-history';
+import { BlindSpotHint } from '@/components/growth/blind-spot-hint';
 import { loadLnaState, loadPlans } from '@/lib/data/growth';
 import { dateline } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
@@ -65,12 +67,13 @@ export default async function GrowthPage() {
   return (
     <>
       {header}
+      <BlindSpotHint supabase={supabase} educatorId={session.userId} locale={locale} />
       {plans.draft && (
         <section aria-labelledby="draft" className="mb-10">
           <SectionTitle id="draft" action={lna?.result && <Link href="/growth/snapshot" className="text-sm text-primary underline-offset-4 hover:underline">{t('snapshot')}</Link>}>
             {t('draftTitle')}
           </SectionTitle>
-          <IdpEditor plan={plans.draft} viewer="educator" indicatorOptions={options} educatorName={session.profile.full_name} />
+          <IdpEditor plan={plans.draft} viewer="educator" indicatorOptions={options} educatorName={session.profile.full_name} me={{ id: session.userId, name: session.profile.full_name }} />
         </section>
       )}
 
@@ -98,6 +101,12 @@ export default async function GrowthPage() {
           <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"><PenLine className="size-3.5" aria-hidden /> {t('versionConfirmed', { v: plans.active.version })}</p>
         </section>
       )}
+      {plans.active && (
+        <p className="mt-6">
+          <Link href="/growth/summary" className="inline-flex min-h-11 items-center gap-2 text-sm text-primary underline-offset-4 hover:underline">{t('summaryLink')}</Link>
+        </p>
+      )}
+      <div className="mt-10"><PlanHistory supabase={supabase} educatorId={session.userId} locale={locale} viewer="educator" /></div>
     </>
   );
 }

@@ -7,6 +7,7 @@ import { demoSignInAllowed, homePathFor, safeNext, type Membership } from '@/lib
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { setLocaleCookie } from '@/lib/i18n/locale-cookie';
+import { assurance } from '@/lib/auth/assurance';
 
 export type LoginState = { status: 'idle' | 'error'; email?: string };
 
@@ -51,10 +52,15 @@ export async function signIn(_prev: LoginState, form: FormData): Promise<LoginSt
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error || !data.user) return { status: 'error', email };
   const locale = await preferredLocale(supabase, data.user.id, String(form.get('locale') ?? 'en'));
+  const next = String(form.get('next') ?? '');
+  const dest = safeNext(next, next ? home(locale) : await roleHome(supabase, data.user.id, locale));
+  // Two-step sign-in comes first (it also guards the forced password change below).
+  if ((await assurance(supabase, (await supabase.auth.getUser()).data.user ?? data.user)).needsSecondStep) {
+    redirect(`${home(locale).replace(/\/$/, '')}/mfa?next=${encodeURIComponent(dest)}`);
+  }
   // First sign-in with a temporary password: choose your own before anything else.
   if (mustChangePassword(data.user)) redirect(`${home(locale).replace(/\/$/, '')}/change-password`);
-  const next = String(form.get('next') ?? '');
-  redirect(safeNext(next, next ? home(locale) : await roleHome(supabase, data.user.id, locale)));
+  redirect(dest);
 }
 
 /** DEMO_MODE only: sign in instantly as a synthetic demo persona (no password, no email sent). */
@@ -70,5 +76,8 @@ export async function demoSignIn(form: FormData) {
   if (vErr) throw new Error(`Demo sign-in failed: ${vErr.message}`);
   if (!verified.user) redirect(home(locale));
   const l = await preferredLocale(supabase, verified.user.id, locale);
-  redirect(await roleHome(supabase, verified.user.id, l));
+  const dest = await roleHome(supabase, verified.user.id, l);
+  const { data: fresh } = await supabase.auth.getUser();
+  if (fresh.user && (await assurance(supabase, fresh.user)).needsSecondStep) redirect(`${home(l).replace(/\/$/, '')}/mfa?next=${encodeURIComponent(dest)}`);
+  redirect(dest);
 }

@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { lnaSummary } from '@/lib/ai/tasks/lna-summary';
 import { serverGateway } from '@/lib/ai/server';
 import type { Question } from '@/lib/lna/content';
-import { isComplete, scoreLna, type Answers } from '@/lib/lna/score';
+import { scoreLna, type Answers } from '@/lib/lna/score';
+import { isFlowComplete } from '@/lib/lna/flow';
 import { createClient } from '@/lib/supabase/server';
 
 const AnswerSchema = z.object({
@@ -42,7 +43,7 @@ export async function completeLna(attemptId: string, locale: string) {
   const questions = (att.template as unknown as { questions: Question[] }).questions;
   const { data: rows } = await supabase.from('lna_answer').select('question_id, answer').eq('attempt_id', attemptId);
   const answers: Answers = Object.fromEntries((rows ?? []).map((r) => [r.question_id, r.answer as Answers[string]]));
-  if (!isComplete(questions, answers)) throw new Error('Please answer every question first.');
+  if (!isFlowComplete(questions, answers)) throw new Error('Please answer every question first.');
   const snapshot = scoreLna(questions, answers);
   const { summary } = await lnaSummary(snapshot, { gateway: serverGateway(), locale, orgId: att.org_id });
   const { error } = await supabase.rpc('complete_lna', { p_attempt: attemptId, p_snapshot: snapshot, p_summary: summary });

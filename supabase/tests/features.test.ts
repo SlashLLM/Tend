@@ -177,6 +177,13 @@ describe('insights', () => {
     expect(m.transcription_accuracy.value).toBeGreaterThan(0.9);
     expect((m.documentation_minutes as unknown as { reduction: number }).reduction).toBeGreaterThan(0.9);
     expect(m.lna_agreement.value).toBeGreaterThan(0.7);
+    // adoption detail (PRD §3): tour completion, time to first action per role, week-3 use
+    const ad = m.adoption as unknown as { value: number; tour_completion: number | null; first_action_days: { educator: number | null; leader: number | null }; week3_active: number | null };
+    expect(ad).toHaveProperty('tour_completion');
+    expect(ad.first_action_days).toHaveProperty('educator');
+    expect(ad.first_action_days).toHaveProperty('leader');
+    expect(ad).toHaveProperty('week3_active');
+    expect(ad.first_action_days.educator).not.toBeNull(); // seeded educators onboarded and acted
     const tampines = (await t.db.query<{ id: string }>(`select id from public.centre where name = 'Tampines'`)).rows[0].id;
     await expect(t.q(w.ids.sandra, `select public.sandbox_metrics($1)`, [tampines])).rejects.toThrow(/not allowed/);
     await expect(t.q(P().aisha, `select public.sandbox_metrics($1)`, [w.ids.punggol])).rejects.toThrow(/not allowed/);

@@ -34,6 +34,14 @@ export function RoleTour({ area, autoStep }: { area: Area; autoStep: number | nu
   const [step, setStep] = useState<number | null>(autoStep !== null && onHome ? autoStep : null);
   const card = useRef<HTMLDivElement>(null);
   const lit = useRef<HTMLElement | null>(null);
+  // The shell stays mounted across client navigation, so a first visit to Home that follows another
+  // page (e.g. onboarding → needs analysis → Home) must still start the tour — once per mount.
+  const autoShown = useRef(autoStep !== null && onHome);
+  useEffect(() => {
+    if (autoStep === null || !onHome || autoShown.current) return;
+    autoShown.current = true;
+    setStep(autoStep);
+  }, [autoStep, onHome]);
 
   const save = useCallback((progress: number | 'done' | 'skipped') => {
     saveTourProgress({ area, progress }).catch(() => {}); // best effort: a lost save only re-shows the tour

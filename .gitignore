@@ -46,3 +46,6 @@ playwright-report/
 
 # challenge brief (reference only, not part of the repo)
 Challenge Brief_*.pdf
+
+# walkthrough video output (large)
+demo/out/

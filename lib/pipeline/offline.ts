@@ -1,7 +1,7 @@
 /**
  * Offline (no-AI-key) versions of the tag / draft / cards steps. Rule-based, deterministic,
- * built only from registry data (look-fors, level descriptors). With GPT-6 Luna enabled,
- * luna.ts replaces these — the same guards (shortlist, citations, tone) apply to both.
+ * built only from registry data (look-fors, level descriptors). With the AI model enabled,
+ * ai.ts replaces these — the same guards (shortlist, citations, tone) apply to both.
  */
 import { tokenize, type Retrieved } from './retrieve';
 import type { CardDraft, EvidenceUnit, IndicatorDoc, NarrativeContent, PipelineContext, TagDraft } from './types';

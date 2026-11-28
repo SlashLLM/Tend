@@ -6,6 +6,8 @@ import { getSession } from '@/lib/auth/session';
 import { dateline } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
 import { pageTitle } from '@/lib/i18n/meta';
+import { redirect as goTo } from 'next/navigation';
+import { isMentorOnly } from '@/lib/auth/roles';
 
 export const generateMetadata = pageTitle('educators');
 
@@ -16,6 +18,7 @@ const initials = (name: string) => {
 };
 
 export default async function EducatorsPage() {
+  if (isMentorOnly((await getSession())!.memberships)) goTo('/observe');
   const locale = await getLocale();
   const t = await getTranslations('educators');
   const session = (await getSession())!;

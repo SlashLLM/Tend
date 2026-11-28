@@ -1,8 +1,9 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { setLnaAgreement } from '@/app/actions/lna';
+import { useBusy } from '@/lib/use-busy';
 
 const OPTIONS = [
   { v: 'yes', label: 'agreeYes' },
@@ -13,7 +14,7 @@ const OPTIONS = [
 /** "This reflects my growth areas" — feeds the ≥85% LNA KPI (PRD M2.5). */
 export function Agreement({ attemptId, initial }: { attemptId: string; initial: 'yes' | 'partly' | 'no' | null }) {
   const [value, setValue] = useState(initial);
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('snapshot');
   return (
     <fieldset className="tend-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">

@@ -1,12 +1,13 @@
 'use client';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState, useTransition } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { approveCourse, restoreCourse, retireCourse, setCourseTags } from '@/app/actions/catalogue';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useBusy } from '@/lib/use-busy';
 
 type Props = {
   id: string;
@@ -20,7 +21,7 @@ type Props = {
 const MAX = 4;
 
 export function CourseActions({ id, title, status, canApprove, current, indicators }: Props) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const [open, setOpen] = useState(false);
   const t = useTranslations('programmes');
   const tw = useTranslations('workspace');

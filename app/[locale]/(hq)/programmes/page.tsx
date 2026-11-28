@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { CourseActions } from './course-actions';
 import { SyncButton } from './sync-button';
 import { pageTitle } from '@/lib/i18n/meta';
+import { EmptyState } from '@/components/tend/empty-state';
 
 export const generateMetadata = pageTitle('programmes');
 // "Sync now" downloads the open datasets and tags new courses inside this page's server action.
@@ -86,7 +87,9 @@ export default async function ProgrammesPage({ searchParams }: { searchParams: P
       </nav>
 
       {list.length === 0 ? (
-        <p className="tend-card p-5 text-muted-foreground">{tab.key === 'review' ? t('nothingReview') : t('noProgrammes')}</p>
+        tab.key === 'review'
+          ? <EmptyState message={t('nothingReview')} actionLabel={t('seeLive')} href="/programmes?tab=live" />
+          : <EmptyState message={t('noProgrammes')} actionLabel={t('seeReview')} href="/programmes?tab=review" />
       ) : (
         <ol className="grid gap-3">
           {list.map((a) => {

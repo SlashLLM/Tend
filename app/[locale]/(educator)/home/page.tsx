@@ -13,6 +13,7 @@ import { dateline, firstName } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
 import { PeerRequestCard, type IncomingPeerRequest } from './peer-request-card';
 import { RequestObservation } from './request-observation';
+import { NudgeCard } from './nudge-card';
 import { indicatorName } from '@/lib/i18n/content';
 import { pageTitle } from '@/lib/i18n/meta';
 
@@ -26,7 +27,7 @@ export default async function HomePage() {
   const supabase = await createClient();
   const uid = session.userId;
 
-  const [plans, { data: openRequest }, { count: inFlight }, { data: upcoming }, { data: shared }, { data: reflections }, { data: cards }] = await Promise.all([
+  const [plans, { data: openRequest }, { count: inFlight }, { data: upcoming }, { data: shared }, { data: reflections }, { data: cards }, { data: nudges }] = await Promise.all([
     loadPlans(supabase, uid, locale),
     supabase.from('observation_request').select('id, note').eq('educator_id', uid).eq('status', 'open').maybeSingle(),
     // Same condition request_observation() enforces: anything scheduled or being captured blocks a new request.
@@ -35,6 +36,8 @@ export default async function HomePage() {
     supabase.from('observation').select('id, title, shared_at, observer:observer_id(full_name)').eq('educator_id', uid).in('status', ['shared', 'acknowledged']).order('shared_at', { ascending: false }).limit(5),
     supabase.from('educator_response').select('observation_id').eq('educator_id', uid).eq('kind', 'reflection'),
     supabase.from('coaching_card').select('id, title, body, indicator:indicator_id(code, name), created_at').eq('educator_id', uid).eq('status', 'approved').order('created_at', { ascending: false }).limit(1),
+    // Gentle nudges (PRD M5): unread "Did you get to try…?"
+    supabase.from('notification').select('id, payload').eq('user_id', uid).eq('kind', 'nudge').is('read_at', null).order('created_at', { ascending: false }).limit(1),
   ]);
   // Peer Match: requests waiting for me, and agreed sessions where I watch or am watched.
   const { data: peerRows } = await supabase
@@ -70,6 +73,7 @@ export default async function HomePage() {
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="grid content-start gap-6">
+          {(nudges ?? []).map((n) => <NudgeCard key={n.id} id={n.id} title={(n.payload as { title?: string } | null)?.title ?? ''} />)}
           {awaiting.map((o) => (
             <Link key={o.id} href={`/feedback/${o.id}`} className="tend-card group flex items-center gap-4 border-l-4 border-l-primary p-5 hover:border-primary">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><Mail aria-hidden className="size-5" /></span>

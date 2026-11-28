@@ -33,12 +33,22 @@ export function postFilter(out: string, redact: (s: string) => string, maxWords 
   let s = redact(out).trim();
   const words = s.split(/\s+/);
   if (words.length > maxWords) s = `${words.slice(0, maxWords).join(' ').replace(/[,;:]$/, '')}…`;
-  // keep only the first question mark's sentence as a question
+  // One question TO the educator. Quoted phrases are things to say to the children ("I wonder what
+  // happens next?") and keep their question marks. Further questions to the educator are dropped —
+  // turning them into statements left odd sentences like "What makes you think that."
+  const quoted: string[] = [];
+  const hold = (q: string) => `\u0000${quoted.push(q) - 1}\u0000`;
+  s = s.replace(/[“"][^”"]*[”"]/g, hold).replace(/‘[^’]*’/g, hold);
+  // 'single quotes' only when they open after a space and close before a space or punctuation (not apostrophes)
+  s = s.replace(/(^|[\s(])('[^'\n]+?')(?=[\s.,;:!?)]|$)/g, (_, pre: string, q: string) => pre + hold(q));
   let seen = false;
   s = s.replace(/[^.!?]*\?/g, (q) => {
-    if (seen) return q.replace(/\?$/, '.');
-    seen = true;
-    return q;
+    if (!seen) {
+      seen = true;
+      return q;
+    }
+    return '';
   });
-  return s;
+  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => quoted[Number(i)]);
+  return s.replace(/\s{2,}/g, ' ').replace(/\s+([.!?])/g, '$1').trim();
 }

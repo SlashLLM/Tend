@@ -1,17 +1,18 @@
 'use client';
 import { Loader2, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { deleteReflection, saveReflection } from '@/app/actions/coach';
+import { useBusy } from '@/lib/use-busy';
 
 export function JournalForm() {
   const [text, setText] = useState('');
   const [shared, setShared] = useState(false);
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('reflect');
   const tc = useTranslations('common');
   return (
@@ -44,7 +45,7 @@ export function JournalForm() {
 }
 
 export function DeleteEntry({ id }: { id: string }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('reflect');
   return (
     <Button variant="ghost" size="icon" className="size-9" aria-label={t('delete')} disabled={pending}

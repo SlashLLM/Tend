@@ -11,6 +11,7 @@ import { SUBDOMAIN_NAMES } from '@/lib/lna/content';
 import type { RawMetrics } from '@/lib/metrics';
 import { createClient } from '@/lib/supabase/server';
 import { pageTitle } from '@/lib/i18n/meta';
+import { EmptyState } from '@/components/tend/empty-state';
 
 export const generateMetadata = pageTitle('network');
 
@@ -52,7 +53,7 @@ export default async function NetworkPage() {
               ))}
             </tbody>
           </table>
-          {centres.length === 0 && <p className="p-3 text-sm text-muted-foreground">{t('none')}</p>}
+          {centres.length === 0 && <EmptyState className="m-3" message={t('none')} actionLabel={t('noneAction')} href="/onboarding-progress" />}
         </div>
       </section>
       <section aria-labelledby="kpi">

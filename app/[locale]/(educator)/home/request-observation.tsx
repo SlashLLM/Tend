@@ -1,18 +1,19 @@
 'use client';
 import { CalendarPlus, Hourglass, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { requestObservation, resolveObservationRequest } from '@/app/actions/observation';
+import { useBusy } from '@/lib/use-busy';
 
 const MAX = 300;
 
 /** Educator-initiated: ask your centre leader to observe. The leader still picks the time. */
 export function RequestObservation({ open }: { open: { id: string; note: string | null } | null }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const [note, setNote] = useState('');
   const t = useTranslations('requestObs');
   const tc = useTranslations('common');

@@ -1,7 +1,7 @@
 'use client';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -9,12 +9,13 @@ import { savePreferences } from '@/app/actions/admin';
 import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/navigation';
 import { LOCALE_META, LOCALE_PREFIX_RE, LOCALES, type Locale } from '@/i18n/routing';
+import { useBusy } from '@/lib/use-busy';
 
 export function PreferencesForm({ locale, textScale, peerMatch }: { locale: Locale; textScale: number; peerMatch: boolean | null }) {
   const [l, setL] = useState(locale);
   const [s, setS] = useState(textScale);
   const [p, setP] = useState(peerMatch ?? false);
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('prefs');
   return (
     <form className="tend-card grid max-w-xl gap-6 p-6" onSubmit={(e) => {
@@ -40,7 +41,6 @@ export function PreferencesForm({ locale, textScale, peerMatch }: { locale: Loca
             <button key={v} type="button" aria-pressed={l === v} onClick={() => setL(v)} className={cn('min-h-11 rounded-full border px-4', l === v && 'border-primary bg-primary text-primary-foreground')}>{label}</button>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{t('tamilSoon')}</p>
       </fieldset>
       <fieldset className="grid gap-2">
         <legend className="mb-1 font-medium">{t('textSize')}</legend>

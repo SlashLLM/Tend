@@ -11,6 +11,7 @@ import { createClient } from '@/lib/supabase/server';
 import { FeedbackView } from './feedback-view';
 import { ReflectFirst } from './reflect-first';
 import { pageTitle } from '@/lib/i18n/meta';
+import { voiceInputEnabled } from '@/lib/ai/stt';
 
 export const generateMetadata = pageTitle('growthNotes');
 
@@ -37,7 +38,7 @@ export default async function FeedbackPage({ params }: { params: Promise<{ id: s
     </>
   );
 
-  if (!refl) return <div className="mx-auto max-w-2xl">{header}<ReflectFirst obsId={id} reviewer={reviewer} /></div>;
+  if (!refl) return <div className="mx-auto max-w-2xl">{header}<ReflectFirst obsId={id} reviewer={reviewer} voice={voiceInputEnabled()} /></div>;
 
   // Under RLS these rows are only visible now that the notes are shared AND you have reflected.
   const [{ data: narr }, { data: units }, { data: responses }, { data: cards }, { data: tags }] = await Promise.all([

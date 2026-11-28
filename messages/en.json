@@ -73,11 +73,13 @@
       "network": "Network",
       "registry": "Framework Registry",
       "programmes": "Programmes",
-      "admin": "Admin"
+      "admin": "Admin",
+      "champions": "Onboarding"
     },
     "main": "Main navigation",
     "more": "More",
-    "preferences": "Preferences"
+    "preferences": "Preferences",
+    "help": "Help"
   },
   "auth": {
     "title": "Sign in to Tend",
@@ -87,7 +89,12 @@
     "invalid": "That email and password don’t match. Please try again.",
     "forgot": "Forgot your password? Ask your organisation’s Tend admin to reset it.",
     "demo": "Demo: sign in as",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "ssoMicrosoft": "Sign in with Microsoft",
+    "ssoGoogle": "Sign in with Google",
+    "ssoNoAccount": "There is no Tend account for that work email. Please ask your admin to add you.",
+    "ssoFailed": "That sign-in did not work. Please try again.",
+    "signOutPending": "Capture items on this device that have not uploaded yet: {n}. Signing out discards them. Sign out anyway?"
   },
   "password": {
     "title": "Change password",
@@ -151,7 +158,14 @@
     "settings": "Settings",
     "today": "Today",
     "changePassword": "Change password",
-    "onboarding": "Welcome"
+    "onboarding": "Welcome",
+    "champions": "Onboarding progress",
+    "summary": "Development summary",
+    "frameworkUpdate": "Update a framework",
+    "help": "Help",
+    "practice": "Practice Studio",
+    "mfa": "Two-step sign-in",
+    "mfaSetup": "Set up two-step sign-in"
   },
   "noAccess": {
     "title": "No access yet",
@@ -180,12 +194,22 @@
       "approve_share": "approved and shared",
       "invite": "invited",
       "password_change": "password changed",
-      "password_reset": "password reset"
+      "password_reset": "password reset",
+      "media_deleted": "raw audio and photos deleted on schedule",
+      "export": "downloaded their data",
+      "data_request_done": "correction request answered",
+      "data_request_declined": "correction request answered",
+      "settings_change": "settings changed",
+      "consent_change": "consent updated",
+      "framework_activate": "framework version activated",
+      "mfa_off": "two-step sign-in turned off"
     },
     "entity": {
       "app_user": "account",
       "observation": "observation",
-      "coach_thread": "coach conversation"
+      "coach_thread": "coach conversation",
+      "development_summary": "development summary",
+      "framework_version": "framework"
     }
   },
   "home": {
@@ -298,7 +322,8 @@
     "reviewOn": " · review {date}",
     "versionConfirmed": "Version {v} · confirmed by you and your Centre Leader",
     "reviseFailed": "Could not start a revision",
-    "revise": "Revise plan"
+    "revise": "Revise plan",
+    "summaryLink": "Development summary (save as PDF)"
   },
   "goal": {
     "dateline": "Goal · {name}",
@@ -474,7 +499,8 @@
     "lastSeen": "last seen at Level {level}, {weeks, plural, one {# week} other {# weeks}} ago",
     "noGoals": "No plan goals yet — capture what you see.",
     "lookFor": "Look for",
-    "nothingAction": "Schedule an observation"
+    "nothingAction": "Schedule an observation",
+    "practiceLink": "Practise first (no real data)"
   },
   "schedule": {
     "defaultTitle": "Story time",
@@ -500,7 +526,8 @@
       "note": "note",
       "moment": "moment",
       "video": "video",
-      "item": "capture item"
+      "item": "capture item",
+      "ambient_chunk": "room audio clip"
     },
     "itemFailed": "A {kind} could not be saved. Please add it again.",
     "startFailed": "Could not start",
@@ -536,7 +563,13 @@
     "videoSaved": "Video saved, faces blurred",
     "videoTooLong": "Please keep videos to {s} seconds or less.",
     "videoFailed": "This video could not be read. Try a photo or a note instead.",
-    "endWaiting": "Waiting for signal…"
+    "endWaiting": "Waiting for signal…",
+    "audioMode": "What to record",
+    "modeDictation": "My dictation",
+    "modeAmbient": "Room audio",
+    "ambientConsent": "Parental consent for classroom audio is on file for this class.",
+    "recordAmbient": "Record room audio",
+    "pauseAmbient": "Pause room audio"
   },
   "reviewPage": {
     "back": "Reviews",
@@ -634,7 +667,26 @@
     "level": "Level",
     "glowOrGrow": "Glow or Grow",
     "add": "Add",
-    "videoAlt": "Short video, faces blurred"
+    "videoAlt": "Short video, faces blurred",
+    "queueLabel": "Drafts to review",
+    "queuePos": "Draft {n} of {total}",
+    "prevDraft": "Previous",
+    "nextDraft": "Next",
+    "shortcuts": "Shortcuts",
+    "shortcutsTitle": "Keyboard shortcuts",
+    "shortcutsHint": "For reviewing many drafts in a row. They do nothing while you are typing.",
+    "key": {
+      "j": "Next draft",
+      "k": "Previous draft",
+      "a": "Approve & share (asks you first), then go to the next draft",
+      "q": "Show these shortcuts"
+    },
+    "confirmTitle": "Share these growth notes with {name}?",
+    "confirmBody": "{name} will be told they are ready, and will reflect before reading them.",
+    "cancel": "Cancel",
+    "handToLeader": "Send to the Centre Leader to approve",
+    "handedOver": "Sent to the Centre Leader",
+    "valuesLens": "Agape TRUE values"
   },
   "pipeline": {
     "transcribe": "Transcribing",
@@ -690,7 +742,8 @@
     "reflects": "“Reflects my growth areas”: {answer}",
     "timeline": "Observation timeline",
     "sharedReflections": "Shared reflections",
-    "noSharedReflections": "{name} hasn’t shared any journal entries. Private entries are never shown here."
+    "noSharedReflections": "{name} hasn’t shared any journal entries. Private entries are never shown here.",
+    "summaryLink": "Development summary"
   },
   "digest": {
     "title": "Coach themes",
@@ -802,6 +855,14 @@
         "label": "Independent use",
         "how": "Share of educators who reflected, responded or logged a strategy in the last 21 days."
       }
+    },
+    "adoptionDetail": {
+      "label": "Adoption detail",
+      "tour": "Finished the tour",
+      "firstEducator": "First action · educators",
+      "firstLeader": "First action · leaders",
+      "week3": "Active in week 3",
+      "days": "{n} days"
     }
   },
   "network": {
@@ -812,7 +873,8 @@
     "centre": "Centre",
     "cell": "{centre}, {sub}: {n} of {total} educators growing",
     "none": "No centre has 5 or more educators yet.",
-    "metrics": "Network Sandbox Metrics"
+    "metrics": "Network Sandbox Metrics",
+    "noneAction": "See onboarding progress"
   },
   "registry": {
     "dateline": "Frameworks as data",
@@ -828,7 +890,8 @@
     },
     "pilotNote": "Upload → compare → re-map → activate arrives in the pilot (P1).",
     "tagCount": "{n, plural, one {# evidence tag references} other {# evidence tags reference}} this version.",
-    "lookFors": "Look-fors: {list}"
+    "lookFors": "Look-fors: {list}",
+    "uploadNew": "Upload a new version"
   },
   "programmes": {
     "dateline": "Catalogue",
@@ -888,7 +951,9 @@
     "lowest": "Lowest level",
     "to": "to",
     "highest": "Highest level",
-    "savePublish": "Save and publish"
+    "savePublish": "Save and publish",
+    "seeLive": "See live programmes",
+    "seeReview": "See courses waiting for review"
   },
   "role": {
     "educator": "Educator",
@@ -945,7 +1010,8 @@
     "youConfirmed": "You have confirmed",
     "confirm": "Confirm this plan",
     "lineConfirmed": "confirmed",
-    "lineNotYet": "not yet confirmed"
+    "lineNotYet": "not yet confirmed",
+    "coEditing": "{names} also has this plan open — changes appear here as they are saved."
   },
   "action": {
     "yourColleague": "your colleague",
@@ -1139,5 +1205,297 @@
         "body": "The course catalogue: check new courses and the indicators they are linked to."
       }
     }
+  },
+  "voice": {
+    "speak": "Speak",
+    "start": "Speak instead of typing (up to {s} seconds)",
+    "stop": "Stop recording",
+    "stopShort": "Stop",
+    "recording": "Recording… {s} of {max} s",
+    "transcribing": "Writing down what you said…",
+    "heardNothing": "Nothing was heard. Try again a little closer to the microphone.",
+    "failed": "Could not turn your voice into text. Please type instead.",
+    "micUnavailable": "The microphone isn’t available. Check the browser’s permission."
+  },
+  "history": {
+    "title": "Plan history",
+    "version": "Version {v}",
+    "status": {
+      "draft": "draft",
+      "active": "current",
+      "superseded": "earlier"
+    },
+    "created": "started {date}",
+    "youConfirmed": "You confirmed it on {date}",
+    "youNotYet": "You have not confirmed it",
+    "educatorConfirmed": "Educator confirmed it on {date}",
+    "educatorNotYet": "Educator has not confirmed it",
+    "leaderConfirmed": "{name} confirmed it on {date}",
+    "leaderNotYet": "Centre Leader has not confirmed it",
+    "leader": "Centre Leader",
+    "changes": "What changed from the version before",
+    "noChanges": "Goals unchanged (actions or dates may have changed).",
+    "added": "Added {code} {name}, aiming for Level {level}",
+    "removed": "Removed {code} {name}",
+    "target": "{code}: target moved from Level {from} to Level {to}",
+    "seen": "{code}: now seen at Level {level}",
+    "seenCleared": "{code}: level not yet observed",
+    "goals": "Goals in this version",
+    "goalLine": "seen at Level {seen} · aiming for Level {target}",
+    "goalLineNew": "not yet observed · aiming for Level {target}"
+  },
+  "yourData": {
+    "title": "Your data",
+    "exportHint": "Download everything Tend holds about you that you can see, as one file. Raw audio and photos are not included.",
+    "download": "Download my data",
+    "correctionLabel": "Ask for a correction",
+    "correctionHint": "Tell us what is wrong and where. An administrator will answer, and you will be notified.",
+    "send": "Send request",
+    "sent": "Request sent",
+    "failed": "Could not send. Please try again.",
+    "yourRequests": "Your correction requests",
+    "status": {
+      "open": "waiting for an answer",
+      "done": "corrected",
+      "declined": "not changed"
+    },
+    "answer": "Answer: {text}",
+    "adminTitle": "Correction requests",
+    "noneOpen": "No open requests.",
+    "answerFor": "Answer to {name}",
+    "answerPlaceholder": "What was changed, or why not",
+    "markDone": "Corrected",
+    "decline": "Not changed",
+    "resolved": "Answered"
+  },
+  "champions": {
+    "dateline": "Champions",
+    "title": "Onboarding progress",
+    "subtitle": "How far each centre has come with Tend, so champions know where to help. Counts of people only.",
+    "none": "No centres yet.",
+    "centre": "Centre",
+    "people": "People",
+    "of": "{n} of {total}",
+    "step": {
+      "onboarded": "Signed in and set up",
+      "toured": "Finished the tour",
+      "lna_done": "Needs analysis done",
+      "plan_active": "Plan confirmed",
+      "observed": "Had growth notes shared",
+      "active_21d": "Active in the last 3 weeks"
+    },
+    "howCounted": "“Active” means they reflected, responded, logged a tried strategy or observed in the last 21 days."
+  },
+  "blindHint": {
+    "title": "A gentle note, just for you",
+    "private": "Only you can see this. It compares how you rated yourself in your needs analysis with what has been seen in your shared growth notes.",
+    "underrating": "{area}: you may be doing better than you think. You rated yourself Level {self}, and you have been seen at Level {seen}.",
+    "overrating": "{area}: you see yourself at Level {self}; so far it has been seen at Level {seen}. It could be worth choosing it as a focus next time, so your leader can look for it.",
+    "askCoach": "Talk it through with Coach"
+  },
+  "summary": {
+    "back": "My Growth",
+    "backLeader": "Educator 360",
+    "savePdf": "Save as PDF",
+    "shareLabel": "Share this summary with my Centre Leader",
+    "shareHint": "Off by default. You can stop sharing at any time; each time your leader opens it, you will see it under “Who accessed your records”.",
+    "nowShared": "Shared with your Centre Leader",
+    "nowPrivate": "No longer shared",
+    "shareFailed": "Could not change sharing",
+    "notShared": "This educator has not shared their development summary.",
+    "dateline": "Development summary · {date}",
+    "title": "{name}",
+    "years": "{n, plural, one {# year} other {# years}} in early childhood",
+    "goals": "Growth goals",
+    "noPlan": "No confirmed plan yet.",
+    "seenAt": "Seen at Level {level}",
+    "notYet": "Not yet observed",
+    "aiming": "aiming for Level {level}",
+    "moved": "Level {from} → Level {to} in {weeks} weeks",
+    "moments": "{n, plural, one {# observed moment} other {# observed moments}}",
+    "skill": "Skills Framework: {skill}",
+    "done": "done",
+    "facts": "At a glance",
+    "sharedNotes": "{n, plural, one {# set} other {# sets}} of growth notes shared",
+    "cpd": "{n} CPD hours this year (ECDA recommends 20)",
+    "planVersion": "Plan version {v}, confirmed with the Centre Leader",
+    "lna": "From the needs analysis",
+    "strengths": "Strengths:",
+    "growing": "Growing:",
+    "footer": "For professional development only — not an appraisal. Levels describe practice that was seen, as steps on a growth path."
+  },
+  "nudge": {
+    "label": "A gentle nudge",
+    "question": "Did you get to try “{title}”?",
+    "tried": "Yes, I tried it",
+    "notYet": "Not yet",
+    "logged": "Logged as tried. Well done.",
+    "noWorries": "No worries — it will be there when you are ready.",
+    "failed": "Could not save. Please try again."
+  },
+  "pdPlan": {
+    "title": "Centre PD plan",
+    "subtitle": "Learning your educators have added to their plans, combined — so you can book cohort places and plan the budget.",
+    "none": "No courses or sessions on your educators’ plans yet.",
+    "exportCsv": "Export CSV",
+    "course": "Course or session",
+    "educators": "Educators",
+    "status": "Status",
+    "statusLine": "{endorsed} endorsed · {proposed} to endorse · {done} done",
+    "hours": "Hours",
+    "fee": "Fee",
+    "free": "Free",
+    "funded": "(funded)",
+    "nextRun": "Next run",
+    "total": "Total for the waiting cohort",
+    "unmet": "Growth goals with no learning activity yet — a cohort course could help:",
+    "people": "{n, plural, one {# educator} other {# educators}}"
+  },
+  "centreSettings": {
+    "centreTitle": "Centre options",
+    "trueLens": "Agape TRUE values lens",
+    "trueLensHint": "Also tag evidence with Trust, Resilience, Unity and Empowerment. Shown to you in review only; it never changes QTT levels.",
+    "deleteNow": "Delete raw audio, photos and video as soon as notes are approved",
+    "deleteNowHint": "Otherwise they are deleted 14 days after approval. The growth notes and evidence text are kept.",
+    "consentTitle": "Parental consent on file",
+    "consentHint": "Record what parents agreed to for each class. Ambient classroom audio can only be recorded where it is on.",
+    "class": "Class",
+    "media": "Photos and video",
+    "ambient": "Classroom audio",
+    "mediaFor": "Photo and video consent for {name}",
+    "ambientFor": "Classroom audio consent for {name}",
+    "mentorTitle": "Mentors",
+    "mentorHint": "Mentors can observe only the educators you tick. Their drafts come to you to approve.",
+    "mentorMay": "{name} may observe",
+    "noMentors": "No mentors at this centre. An admin can add one.",
+    "saved": "Saved",
+    "failed": "Could not save"
+  },
+  "frameworkUpdate": {
+    "back": "Framework Registry",
+    "dateline": "Framework Registry",
+    "title": "Update a framework",
+    "subtitle": "Upload the new version, see what changed and what it affects, approve the re-mapping, then activate. No code changes needed.",
+    "step1": "1 · Upload",
+    "formatHint": "A JSON file: framework code, version, and the list of indicators (code, name, domain, subdomain, level descriptors, look-fors).",
+    "chooseFile": "Choose a file",
+    "sample": "Try a sample update of {name} (mock)",
+    "jsonLabel": "Framework JSON",
+    "compare": "Compare with the active version",
+    "step2": "2 · What changed in {name}: v{from} → v{to}",
+    "unchanged": "{n} indicators unchanged.",
+    "noChanges": "No changes.",
+    "kind": {
+      "added": "added",
+      "removed": "removed",
+      "renamed": "renamed",
+      "moved": "moved",
+      "descriptors": "descriptors changed"
+    },
+    "renamedLine": "“{from}” → “{to}”",
+    "movedLine": "subdomain {from} → {to}",
+    "usedBy": "used by {tags} tags and {goals} current goals",
+    "step3": "3 · Re-map removed indicators",
+    "mapHint": "Current and draft plans on a removed indicator move to the one you choose. Suggestions are based on similar names.",
+    "nothingToMap": "Nothing was removed, so nothing needs re-mapping.",
+    "keepOld": "Keep on the old version",
+    "step4": "4 · Approve and activate",
+    "impact": "This moves {goals} current or draft plan goals, and updates {courses} course links. {tags} past tags stay on the version they were made with.",
+    "keepsVersion": "Past growth notes and tags always show the framework version they were made with.",
+    "sharedWarning": "This framework is shared by every operator using Tend. Activating it changes the active version for everyone.",
+    "ack": "I have checked the changes and the re-mapping for version {to}.",
+    "activate": "Activate version {to}",
+    "activated": "Version {to} is active. {goals} plan goals moved."
+  },
+  "help": {
+    "dateline": "Help",
+    "title": "How can we help?",
+    "subtitle": "Ask in your own words. Answers come from the Tend user guide, with a link to the right page.",
+    "askLabel": "Your question",
+    "placeholder": "e.g. How do I save my plan as a PDF?",
+    "ask": "Ask",
+    "notFound": "The guide doesn’t cover that yet. Try other words, or ask your Centre Leader or Tend champion.",
+    "fromGuide": "From the user guide",
+    "go": "Go there",
+    "tour": "Take the tour again",
+    "suggest": {
+      "educator": {
+        "1": "How do I save my plan as a PDF?",
+        "2": "Who can see my coach chats?",
+        "3": "How do I choose the focus of an observation?"
+      },
+      "leader": {
+        "1": "What if there is no signal while capturing?",
+        "2": "Keyboard shortcuts for reviewing drafts",
+        "3": "How do I set which educators a mentor can observe?"
+      },
+      "hq": {
+        "1": "How do I upload a new framework version?",
+        "2": "Where can I see onboarding progress?",
+        "3": "How is raw media deleted?"
+      },
+      "admin": {
+        "1": "How do I answer a correction request?",
+        "2": "How do I upload a new framework version?",
+        "3": "Where can I see onboarding progress?"
+      }
+    }
+  },
+  "practice": {
+    "back": "Observe",
+    "dateline": "Practice Studio",
+    "title": "Try a whole observation",
+    "subtitle": "A made-up K1 story time with a made-up educator. Nothing you do here is saved or shared.",
+    "captureTip": "Play the sample dictation, or type what you see. Tap ★ at a moment that matters. Then End to see what Tend drafts.",
+    "playSample": "Play the sample dictation",
+    "moment": "★ Moment",
+    "momentLine": "★ Moment marked",
+    "noteLabel": "Practice note",
+    "notePlaceholder": "e.g. She asks why the bear is hiding and waits",
+    "add": "Add",
+    "transcript": "Practice transcript",
+    "empty": "Your notes will appear here.",
+    "end": "End and see the draft",
+    "failed": "Could not run the practice. Please try again.",
+    "reviewTip": "This is what a real review looks like. The made-up children’s names were replaced {n} times with “Child A/B” before anything else happened.",
+    "evidence": "Evidence · {n} moments",
+    "glow": "Glow",
+    "grow": "Grow",
+    "tagTip": "Each moment is tagged to QTT indicators with a level and confidence. Dashed tags are “possible” (under 55%) and start unticked in a real review.",
+    "draft": "The draft",
+    "glows": "Glows",
+    "grows": "Grows",
+    "next": "Next step",
+    "cards": "Coaching cards",
+    "citeTip": "The #numbers show which moment each sentence is based on; sentences with no evidence are removed.",
+    "toneTip": "Tone Guard reworded {n} judgemental phrases.",
+    "offline": "(Drafted offline, without an AI key.)",
+    "approveTip": "In a real review you would now edit, check the tags and Approve & share — nothing reaches the educator before you do. Here, nothing was saved.",
+    "again": "Practise again"
+  },
+  "mfa": {
+    "title": "Two-step sign-in",
+    "isOn": "On. After your password, you enter a code from your authenticator app.",
+    "isOff": "Off. Turn it on for extra protection: after your password you also enter a code from an app on your phone.",
+    "requiredHint": "Your role needs two-step sign-in. Set up an authenticator app (such as Microsoft Authenticator or Google Authenticator) to continue.",
+    "setupHint": "Use an authenticator app on your phone, such as Microsoft Authenticator or Google Authenticator.",
+    "setUp": "Set up two-step sign-in",
+    "setupTitle": "Set up two-step sign-in",
+    "preparing": "Preparing…",
+    "qrAlt": "QR code to scan with your authenticator app",
+    "orType": "Scan the code with the app, or type this key:",
+    "secretLabel": "Setup key",
+    "codeLabel": "6-digit code from the app",
+    "turnOn": "Turn on",
+    "verify": "Continue",
+    "verifyTitle": "Enter your code",
+    "verifyHint": "Open your authenticator app and type the 6-digit code for Tend.",
+    "wrongCode": "That code did not work. Check the time on your phone and try the newest code.",
+    "noFactor": "No authenticator app is set up for this account. Please ask your admin.",
+    "enrolFailed": "Could not start the setup. Please try again.",
+    "notNow": "Not now",
+    "turnOff": "Turn off",
+    "turnedOff": "Two-step sign-in is off",
+    "turnOffFailed": "Could not turn it off"
   }
 }

@@ -1,6 +1,6 @@
 export type CaptureItem = {
   id: string;
-  kind: 'audio_chunk' | 'photo' | 'note' | 'moment' | 'video';
+  kind: 'audio_chunk' | 'ambient_chunk' | 'photo' | 'note' | 'moment' | 'video';
   t_offset_ms: number;
   text: string | null;
   transcript: string | null;

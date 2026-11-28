@@ -1,12 +1,13 @@
 'use client';
 import { Eye, Loader2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { listCoachThreads, openCoachThread, type CoachThreadMeta } from '@/app/actions/coach';
 import { cn } from '@/lib/utils';
+import { useBusy } from '@/lib/use-busy';
 
 type Msg = { role: 'user' | 'assistant'; content: string; created_at: string };
 
@@ -21,7 +22,7 @@ export function CoachDetails({ educatorId, educatorFirstName }: { educatorId: st
   const [threads, setThreads] = useState<CoachThreadMeta[] | null>(null);
   const [confirm, setConfirm] = useState<CoachThreadMeta | null>(null);
   const [open, setOpen] = useState<{ id: string; messages: Msg[] } | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
 
   const load = () =>
     start(async () => {

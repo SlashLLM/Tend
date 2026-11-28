@@ -73,11 +73,13 @@
       "network": "Rangkaian",
       "registry": "Daftar Rangka Kerja",
       "programmes": "Program",
-      "admin": "Pentadbir"
+      "admin": "Pentadbir",
+      "champions": "Orientasi"
     },
     "main": "Navigasi utama",
     "more": "Lagi",
-    "preferences": "Keutamaan"
+    "preferences": "Keutamaan",
+    "help": "Bantuan"
   },
   "auth": {
     "title": "Log masuk ke Tend",
@@ -87,7 +89,12 @@
     "invalid": "E-mel dan kata laluan itu tidak sepadan. Sila cuba lagi.",
     "forgot": "Lupa kata laluan? Minta pentadbir Tend organisasi anda menetapkannya semula.",
     "demo": "Demo: log masuk sebagai",
-    "signOut": "Log keluar"
+    "signOut": "Log keluar",
+    "ssoMicrosoft": "Log masuk dengan Microsoft",
+    "ssoGoogle": "Log masuk dengan Google",
+    "ssoNoAccount": "Tiada akaun Tend untuk e-mel kerja itu. Sila minta pentadbir menambah anda.",
+    "ssoFailed": "Log masuk itu tidak berjaya. Sila cuba lagi.",
+    "signOutPending": "Item rakaman pada peranti ini yang belum dimuat naik: {n}. Log keluar akan membuangnya. Log keluar juga?"
   },
   "password": {
     "title": "Tukar kata laluan",
@@ -151,7 +158,14 @@
     "settings": "Tetapan",
     "today": "Hari ini",
     "changePassword": "Tukar kata laluan",
-    "onboarding": "Selamat datang"
+    "onboarding": "Selamat datang",
+    "champions": "Kemajuan orientasi",
+    "summary": "Ringkasan perkembangan",
+    "frameworkUpdate": "Kemas kini rangka kerja",
+    "help": "Bantuan",
+    "practice": "Studio Latihan",
+    "mfa": "Log masuk dua langkah",
+    "mfaSetup": "Sediakan log masuk dua langkah"
   },
   "noAccess": {
     "title": "Belum ada akses",
@@ -180,12 +194,22 @@
       "approve_share": "diluluskan dan dikongsi",
       "invite": "dijemput",
       "password_change": "kata laluan ditukar",
-      "password_reset": "kata laluan ditetapkan semula"
+      "password_reset": "kata laluan ditetapkan semula",
+      "media_deleted": "audio dan foto asal dipadam mengikut jadual",
+      "export": "memuat turun data mereka",
+      "data_request_done": "permintaan pembetulan dijawab",
+      "data_request_declined": "permintaan pembetulan dijawab",
+      "settings_change": "tetapan diubah",
+      "consent_change": "persetujuan dikemas kini",
+      "framework_activate": "versi rangka kerja diaktifkan",
+      "mfa_off": "log masuk dua langkah dimatikan"
     },
     "entity": {
       "app_user": "akaun",
       "observation": "pemerhatian",
-      "coach_thread": "perbualan jurulatih"
+      "coach_thread": "perbualan jurulatih",
+      "development_summary": "ringkasan perkembangan",
+      "framework_version": "rangka kerja"
     }
   },
   "home": {
@@ -298,7 +322,8 @@
     "reviewOn": " · semakan {date}",
     "versionConfirmed": "Versi {v} · disahkan oleh anda dan Ketua Pusat anda",
     "reviseFailed": "Tidak dapat memulakan semakan semula",
-    "revise": "Semak semula pelan"
+    "revise": "Semak semula pelan",
+    "summaryLink": "Ringkasan perkembangan (simpan sebagai PDF)"
   },
   "goal": {
     "dateline": "Matlamat · {name}",
@@ -474,7 +499,8 @@
     "lastSeen": "kali terakhir dilihat pada Tahap {level}, {weeks} minggu lalu",
     "noGoals": "Belum ada matlamat pelan — rakam apa yang anda lihat.",
     "lookFor": "Perhatikan",
-    "nothingAction": "Jadualkan pemerhatian"
+    "nothingAction": "Jadualkan pemerhatian",
+    "practiceLink": "Berlatih dahulu (tiada data sebenar)"
   },
   "schedule": {
     "defaultTitle": "Waktu bercerita",
@@ -500,7 +526,8 @@
       "note": "nota",
       "moment": "detik",
       "video": "video",
-      "item": "item rakaman"
+      "item": "item rakaman",
+      "ambient_chunk": "klip audio bilik"
     },
     "itemFailed": "Satu {kind} tidak dapat disimpan. Sila tambahkannya semula.",
     "startFailed": "Tidak dapat bermula",
@@ -536,7 +563,13 @@
     "videoSaved": "Video disimpan, wajah dikaburkan",
     "videoTooLong": "Sila hadkan video kepada {s} saat atau kurang.",
     "videoFailed": "Video ini tidak dapat dibaca. Cuba foto atau nota sebaliknya.",
-    "endWaiting": "Menunggu isyarat…"
+    "endWaiting": "Menunggu isyarat…",
+    "audioMode": "Apa yang hendak dirakam",
+    "modeDictation": "Imlak saya",
+    "modeAmbient": "Audio bilik",
+    "ambientConsent": "Persetujuan ibu bapa untuk audio bilik darjah ada dalam rekod bagi kelas ini.",
+    "recordAmbient": "Rakam audio bilik",
+    "pauseAmbient": "Jeda audio bilik"
   },
   "reviewPage": {
     "back": "Semakan",
@@ -634,7 +667,26 @@
     "level": "Tahap",
     "glowOrGrow": "Kekuatan atau Ruang pertumbuhan",
     "add": "Tambah",
-    "videoAlt": "Video pendek, wajah dikaburkan"
+    "videoAlt": "Video pendek, wajah dikaburkan",
+    "queueLabel": "Draf untuk disemak",
+    "queuePos": "Draf {n} daripada {total}",
+    "prevDraft": "Sebelumnya",
+    "nextDraft": "Seterusnya",
+    "shortcuts": "Pintasan",
+    "shortcutsTitle": "Pintasan papan kekunci",
+    "shortcutsHint": "Untuk menyemak banyak draf berturut-turut. Ia tidak berfungsi semasa anda menaip.",
+    "key": {
+      "j": "Draf seterusnya",
+      "k": "Draf sebelumnya",
+      "a": "Lulus & kongsi (bertanya dahulu), kemudian ke draf seterusnya",
+      "q": "Tunjukkan pintasan ini"
+    },
+    "confirmTitle": "Kongsi nota perkembangan ini dengan {name}?",
+    "confirmBody": "{name} akan dimaklumkan bahawa ia sudah sedia, dan akan merenung sebelum membacanya.",
+    "cancel": "Batal",
+    "handToLeader": "Hantar kepada Ketua Pusat untuk diluluskan",
+    "handedOver": "Dihantar kepada Ketua Pusat",
+    "valuesLens": "Nilai TRUE Agape"
   },
   "pipeline": {
     "transcribe": "Mentranskrip",
@@ -690,7 +742,8 @@
     "reflects": "“Mencerminkan bidang pertumbuhan saya”: {answer}",
     "timeline": "Garis masa pemerhatian",
     "sharedReflections": "Renungan yang dikongsi",
-    "noSharedReflections": "{name} belum berkongsi sebarang catatan jurnal. Catatan peribadi tidak pernah dipaparkan di sini."
+    "noSharedReflections": "{name} belum berkongsi sebarang catatan jurnal. Catatan peribadi tidak pernah dipaparkan di sini.",
+    "summaryLink": "Ringkasan perkembangan"
   },
   "digest": {
     "title": "Tema jurulatih",
@@ -802,6 +855,14 @@
         "label": "Penggunaan berdikari",
         "how": "Peratusan pendidik yang membuat refleksi, memberi respons atau merekodkan strategi dalam 21 hari yang lalu."
       }
+    },
+    "adoptionDetail": {
+      "label": "Butiran penggunaan",
+      "tour": "Selesai lawatan",
+      "firstEducator": "Tindakan pertama · pendidik",
+      "firstLeader": "Tindakan pertama · ketua",
+      "week3": "Aktif pada minggu ke-3",
+      "days": "{n} hari"
     }
   },
   "network": {
@@ -812,7 +873,8 @@
     "centre": "Pusat",
     "cell": "{centre}, {sub}: {n} daripada {total} pendidik sedang berkembang",
     "none": "Belum ada pusat yang mempunyai 5 atau lebih pendidik.",
-    "metrics": "Metrik Kotak Pasir Rangkaian"
+    "metrics": "Metrik Kotak Pasir Rangkaian",
+    "noneAction": "Lihat kemajuan orientasi"
   },
   "registry": {
     "dateline": "Rangka kerja sebagai data",
@@ -828,7 +890,8 @@
     },
     "pilotNote": "Muat naik → banding → peta semula → aktifkan akan tersedia semasa perintis (P1).",
     "tagCount": "{n} tag bukti merujuk versi ini.",
-    "lookFors": "Perkara yang diperhatikan: {list}"
+    "lookFors": "Perkara yang diperhatikan: {list}",
+    "uploadNew": "Muat naik versi baharu"
   },
   "programmes": {
     "dateline": "Katalog",
@@ -888,7 +951,9 @@
     "lowest": "Tahap terendah",
     "to": "hingga",
     "highest": "Tahap tertinggi",
-    "savePublish": "Simpan dan terbitkan"
+    "savePublish": "Simpan dan terbitkan",
+    "seeLive": "Lihat program aktif",
+    "seeReview": "Lihat kursus yang menunggu semakan"
   },
   "role": {
     "educator": "Pendidik",
@@ -945,7 +1010,8 @@
     "youConfirmed": "Anda telah mengesahkan",
     "confirm": "Sahkan pelan ini",
     "lineConfirmed": "telah mengesahkan",
-    "lineNotYet": "belum mengesahkan"
+    "lineNotYet": "belum mengesahkan",
+    "coEditing": "{names} juga membuka pelan ini — perubahan dipaparkan di sini sebaik sahaja disimpan."
   },
   "action": {
     "yourColleague": "rakan sekerja anda",
@@ -1139,5 +1205,297 @@
         "body": "Katalog kursus: semak kursus baharu dan penunjuk yang dikaitkan dengannya."
       }
     }
+  },
+  "voice": {
+    "speak": "Bercakap",
+    "start": "Bercakap dan bukan menaip (sehingga {s} saat)",
+    "stop": "Berhenti merakam",
+    "stopShort": "Berhenti",
+    "recording": "Merakam… {s} daripada {max} s",
+    "transcribing": "Sedang menulis apa yang anda katakan…",
+    "heardNothing": "Tiada apa-apa didengar. Cuba lagi dekat sedikit dengan mikrofon.",
+    "failed": "Tidak dapat menukar suara anda kepada teks. Sila taip sebaliknya.",
+    "micUnavailable": "Mikrofon tidak tersedia. Semak kebenaran pelayar."
+  },
+  "history": {
+    "title": "Sejarah pelan",
+    "version": "Versi {v}",
+    "status": {
+      "draft": "draf",
+      "active": "semasa",
+      "superseded": "terdahulu"
+    },
+    "created": "dimulakan {date}",
+    "youConfirmed": "Anda mengesahkannya pada {date}",
+    "youNotYet": "Anda belum mengesahkannya",
+    "educatorConfirmed": "Pendidik mengesahkannya pada {date}",
+    "educatorNotYet": "Pendidik belum mengesahkannya",
+    "leaderConfirmed": "{name} mengesahkannya pada {date}",
+    "leaderNotYet": "Ketua Pusat belum mengesahkannya",
+    "leader": "Ketua Pusat",
+    "changes": "Apa yang berubah daripada versi sebelumnya",
+    "noChanges": "Matlamat tidak berubah (tindakan atau tarikh mungkin berubah).",
+    "added": "Ditambah {code} {name}, menuju Tahap {level}",
+    "removed": "Dibuang {code} {name}",
+    "target": "{code}: sasaran berubah daripada Tahap {from} kepada Tahap {to}",
+    "seen": "{code}: kini dilihat pada Tahap {level}",
+    "seenCleared": "{code}: tahap belum diperhatikan",
+    "goals": "Matlamat dalam versi ini",
+    "goalLine": "dilihat pada Tahap {seen} · menuju Tahap {target}",
+    "goalLineNew": "belum diperhatikan · menuju Tahap {target}"
+  },
+  "yourData": {
+    "title": "Data anda",
+    "exportHint": "Muat turun semua yang Tend simpan tentang anda yang anda boleh lihat, dalam satu fail. Audio dan foto asal tidak disertakan.",
+    "download": "Muat turun data saya",
+    "correctionLabel": "Minta pembetulan",
+    "correctionHint": "Beritahu kami apa yang salah dan di mana. Pentadbir akan menjawab, dan anda akan dimaklumkan.",
+    "send": "Hantar permintaan",
+    "sent": "Permintaan dihantar",
+    "failed": "Tidak dapat dihantar. Sila cuba lagi.",
+    "yourRequests": "Permintaan pembetulan anda",
+    "status": {
+      "open": "menunggu jawapan",
+      "done": "telah dibetulkan",
+      "declined": "tidak diubah"
+    },
+    "answer": "Jawapan: {text}",
+    "adminTitle": "Permintaan pembetulan",
+    "noneOpen": "Tiada permintaan terbuka.",
+    "answerFor": "Jawapan kepada {name}",
+    "answerPlaceholder": "Apa yang diubah, atau mengapa tidak",
+    "markDone": "Dibetulkan",
+    "decline": "Tidak diubah",
+    "resolved": "Dijawab"
+  },
+  "champions": {
+    "dateline": "Juara",
+    "title": "Kemajuan orientasi",
+    "subtitle": "Sejauh mana setiap pusat menggunakan Tend, supaya juara tahu di mana untuk membantu. Bilangan orang sahaja.",
+    "none": "Belum ada pusat.",
+    "centre": "Pusat",
+    "people": "Orang",
+    "of": "{n} daripada {total}",
+    "step": {
+      "onboarded": "Telah log masuk dan disediakan",
+      "toured": "Selesai lawatan",
+      "lna_done": "Analisis keperluan selesai",
+      "plan_active": "Pelan disahkan",
+      "observed": "Menerima nota perkembangan",
+      "active_21d": "Aktif dalam 3 minggu lepas"
+    },
+    "howCounted": "“Aktif” bermaksud mereka merenung, memberi maklum balas, merekod strategi yang dicuba atau membuat pemerhatian dalam 21 hari lepas."
+  },
+  "blindHint": {
+    "title": "Nota ringkas, untuk anda sahaja",
+    "private": "Hanya anda yang boleh melihat ini. Ia membandingkan penilaian kendiri anda dalam analisis keperluan dengan apa yang dilihat dalam nota perkembangan yang dikongsi.",
+    "underrating": "{area}: anda mungkin lebih baik daripada yang anda sangka. Anda menilai diri pada Tahap {self}, dan anda telah dilihat pada Tahap {seen}.",
+    "overrating": "{area}: anda melihat diri pada Tahap {self}; setakat ini ia dilihat pada Tahap {seen}. Mungkin baik memilihnya sebagai fokus lain kali, supaya ketua anda boleh memerhatikannya.",
+    "askCoach": "Bincang dengan Jurulatih"
+  },
+  "summary": {
+    "back": "Perkembangan Saya",
+    "backLeader": "Pendidik 360",
+    "savePdf": "Simpan sebagai PDF",
+    "shareLabel": "Kongsi ringkasan ini dengan Ketua Pusat saya",
+    "shareHint": "Dimatikan secara lalai. Anda boleh berhenti berkongsi bila-bila masa; setiap kali ketua anda membukanya, anda akan melihatnya di bawah “Siapa yang mengakses rekod anda”.",
+    "nowShared": "Dikongsi dengan Ketua Pusat anda",
+    "nowPrivate": "Tidak lagi dikongsi",
+    "shareFailed": "Tidak dapat menukar perkongsian",
+    "notShared": "Pendidik ini belum berkongsi ringkasan perkembangan mereka.",
+    "dateline": "Ringkasan perkembangan · {date}",
+    "title": "{name}",
+    "years": "{n, plural, one {# tahun} other {# tahun}} dalam pendidikan awal kanak-kanak",
+    "goals": "Matlamat perkembangan",
+    "noPlan": "Belum ada pelan yang disahkan.",
+    "seenAt": "Dilihat pada Tahap {level}",
+    "notYet": "Belum diperhatikan",
+    "aiming": "menuju Tahap {level}",
+    "moved": "Tahap {from} → Tahap {to} dalam {weeks} minggu",
+    "moments": "{n, plural, one {# detik diperhatikan} other {# detik diperhatikan}}",
+    "skill": "Rangka Kerja Kemahiran: {skill}",
+    "done": "selesai",
+    "facts": "Sepintas lalu",
+    "sharedNotes": "{n, plural, one {# set} other {# set}} nota perkembangan dikongsi",
+    "cpd": "{n} jam CPD tahun ini (ECDA mengesyorkan 20)",
+    "planVersion": "Pelan versi {v}, disahkan bersama Ketua Pusat",
+    "lna": "Daripada analisis keperluan",
+    "strengths": "Kekuatan:",
+    "growing": "Sedang berkembang:",
+    "footer": "Untuk pembangunan profesional sahaja — bukan penilaian prestasi. Tahap menerangkan amalan yang dilihat; ia bukan markah."
+  },
+  "nudge": {
+    "label": "Peringatan lembut",
+    "question": "Adakah anda sempat mencuba “{title}”?",
+    "tried": "Ya, saya sudah cuba",
+    "notYet": "Belum lagi",
+    "logged": "Direkod sebagai sudah dicuba. Syabas.",
+    "noWorries": "Tidak mengapa — ia masih ada apabila anda bersedia.",
+    "failed": "Tidak dapat disimpan. Sila cuba lagi."
+  },
+  "pdPlan": {
+    "title": "Pelan PD pusat",
+    "subtitle": "Pembelajaran yang ditambah oleh pendidik pada pelan mereka, digabungkan — supaya anda boleh menempah tempat berkumpulan dan merancang bajet.",
+    "none": "Belum ada kursus atau sesi dalam pelan pendidik anda.",
+    "exportCsv": "Eksport CSV",
+    "course": "Kursus atau sesi",
+    "educators": "Pendidik",
+    "status": "Status",
+    "statusLine": "{endorsed} disokong · {proposed} untuk disokong · {done} selesai",
+    "hours": "Jam",
+    "fee": "Yuran",
+    "free": "Percuma",
+    "funded": "(dibiayai)",
+    "nextRun": "Sesi seterusnya",
+    "total": "Jumlah untuk kumpulan yang menunggu",
+    "unmet": "Matlamat perkembangan yang belum ada aktiviti pembelajaran — kursus berkumpulan boleh membantu:",
+    "people": "{n, plural, one {# pendidik} other {# pendidik}}"
+  },
+  "centreSettings": {
+    "centreTitle": "Pilihan pusat",
+    "trueLens": "Lensa nilai TRUE Agape",
+    "trueLensHint": "Tandakan juga bukti dengan Kepercayaan, Ketahanan, Perpaduan dan Pemerkasaan. Hanya ditunjukkan kepada anda semasa semakan; ia tidak mengubah tahap QTT.",
+    "deleteNow": "Padam audio, foto dan video asal sebaik sahaja nota diluluskan",
+    "deleteNowHint": "Jika tidak, ia dipadam 14 hari selepas kelulusan. Nota perkembangan dan teks bukti disimpan.",
+    "consentTitle": "Persetujuan ibu bapa dalam rekod",
+    "consentHint": "Rekod apa yang dipersetujui ibu bapa bagi setiap kelas. Audio persekitaran bilik darjah hanya boleh dirakam jika ia dihidupkan.",
+    "class": "Kelas",
+    "media": "Foto dan video",
+    "ambient": "Audio bilik darjah",
+    "mediaFor": "Persetujuan foto dan video untuk {name}",
+    "ambientFor": "Persetujuan audio bilik darjah untuk {name}",
+    "mentorTitle": "Mentor",
+    "mentorHint": "Mentor hanya boleh memerhati pendidik yang anda tandakan. Draf mereka akan dihantar kepada anda untuk diluluskan.",
+    "mentorMay": "{name} boleh memerhati",
+    "noMentors": "Tiada mentor di pusat ini. Pentadbir boleh menambahnya.",
+    "saved": "Disimpan",
+    "failed": "Tidak dapat disimpan"
+  },
+  "frameworkUpdate": {
+    "back": "Daftar Kerangka",
+    "dateline": "Daftar Kerangka",
+    "title": "Kemas kini rangka kerja",
+    "subtitle": "Muat naik versi baharu, lihat apa yang berubah dan kesannya, luluskan pemetaan semula, kemudian aktifkan. Tiada perubahan kod diperlukan.",
+    "step1": "1 · Muat naik",
+    "formatHint": "Fail JSON: kod rangka kerja, versi, dan senarai penunjuk (kod, nama, domain, subdomain, deskriptor tahap, perkara untuk diperhatikan).",
+    "chooseFile": "Pilih fail",
+    "sample": "Cuba contoh kemas kini {name} (olok-olok)",
+    "jsonLabel": "JSON rangka kerja",
+    "compare": "Bandingkan dengan versi aktif",
+    "step2": "2 · Apa yang berubah dalam {name}: v{from} → v{to}",
+    "unchanged": "{n} penunjuk tidak berubah.",
+    "noChanges": "Tiada perubahan.",
+    "kind": {
+      "added": "ditambah",
+      "removed": "dibuang",
+      "renamed": "dinamakan semula",
+      "moved": "dipindah",
+      "descriptors": "deskriptor berubah"
+    },
+    "renamedLine": "“{from}” → “{to}”",
+    "movedLine": "subdomain {from} → {to}",
+    "usedBy": "digunakan oleh {tags} tag dan {goals} matlamat semasa",
+    "step3": "3 · Petakan semula penunjuk yang dibuang",
+    "mapHint": "Pelan semasa dan draf pada penunjuk yang dibuang akan beralih kepada pilihan anda. Cadangan berdasarkan nama yang serupa.",
+    "nothingToMap": "Tiada yang dibuang, jadi tiada yang perlu dipetakan semula.",
+    "keepOld": "Kekalkan pada versi lama",
+    "step4": "4 · Luluskan dan aktifkan",
+    "impact": "Ini memindahkan {goals} matlamat pelan semasa atau draf, dan mengemas kini {courses} pautan kursus. {tags} tag lalu kekal pada versi asalnya.",
+    "keepsVersion": "Nota perkembangan dan tag lalu sentiasa menunjukkan versi rangka kerja semasa ia dibuat.",
+    "sharedWarning": "Rangka kerja ini dikongsi oleh setiap pengendali yang menggunakan Tend. Mengaktifkannya mengubah versi aktif untuk semua.",
+    "ack": "Saya telah menyemak perubahan dan pemetaan semula untuk versi {to}.",
+    "activate": "Aktifkan versi {to}",
+    "activated": "Versi {to} aktif. {goals} matlamat pelan dipindahkan."
+  },
+  "help": {
+    "dateline": "Bantuan",
+    "title": "Bagaimana kami boleh membantu?",
+    "subtitle": "Tanya dengan perkataan anda sendiri. Jawapan datang daripada panduan pengguna Tend, dengan pautan ke halaman yang betul.",
+    "askLabel": "Soalan anda",
+    "placeholder": "cth. Bagaimana menyimpan pelan saya sebagai PDF?",
+    "ask": "Tanya",
+    "notFound": "Panduan belum merangkumi perkara itu. Cuba perkataan lain, atau tanya Ketua Pusat atau juara Tend anda.",
+    "fromGuide": "Daripada panduan pengguna",
+    "go": "Pergi ke sana",
+    "tour": "Ikuti lawatan semula",
+    "suggest": {
+      "educator": {
+        "1": "Bagaimana menyimpan pelan saya sebagai PDF?",
+        "2": "Siapa boleh melihat perbualan jurulatih saya?",
+        "3": "Bagaimana memilih fokus pemerhatian?"
+      },
+      "leader": {
+        "1": "Bagaimana jika tiada isyarat semasa merakam?",
+        "2": "Pintasan papan kekunci untuk menyemak draf",
+        "3": "Bagaimana menetapkan pendidik yang boleh diperhatikan oleh mentor?"
+      },
+      "hq": {
+        "1": "Bagaimana memuat naik versi rangka kerja baharu?",
+        "2": "Di mana saya boleh melihat kemajuan orientasi?",
+        "3": "Bagaimana media asal dipadam?"
+      },
+      "admin": {
+        "1": "Bagaimana menjawab permintaan pembetulan?",
+        "2": "Bagaimana memuat naik versi rangka kerja baharu?",
+        "3": "Di mana saya boleh melihat kemajuan orientasi?"
+      }
+    }
+  },
+  "practice": {
+    "back": "Perhati",
+    "dateline": "Studio Latihan",
+    "title": "Cuba satu pemerhatian penuh",
+    "subtitle": "Masa bercerita K1 rekaan dengan pendidik rekaan. Apa sahaja yang anda lakukan di sini tidak disimpan atau dikongsi.",
+    "captureTip": "Mainkan contoh imlak, atau taip apa yang anda lihat. Ketik ★ pada detik penting. Kemudian Tamat untuk melihat draf Tend.",
+    "playSample": "Mainkan contoh imlak",
+    "moment": "★ Detik",
+    "momentLine": "★ Detik ditanda",
+    "noteLabel": "Nota latihan",
+    "notePlaceholder": "cth. Dia bertanya mengapa beruang bersembunyi dan menunggu",
+    "add": "Tambah",
+    "transcript": "Transkrip latihan",
+    "empty": "Nota anda akan dipaparkan di sini.",
+    "end": "Tamat dan lihat draf",
+    "failed": "Tidak dapat menjalankan latihan. Sila cuba lagi.",
+    "reviewTip": "Beginilah rupa semakan sebenar. Nama kanak-kanak rekaan telah diganti {n} kali dengan “Kanak-kanak A/B” sebelum apa-apa lagi berlaku.",
+    "evidence": "Bukti · {n} detik",
+    "glow": "Kekuatan",
+    "grow": "Peluang",
+    "tagTip": "Setiap detik ditandakan dengan penunjuk QTT, tahap dan keyakinan. Tag bergaris putus ialah “mungkin” (bawah 55%) dan tidak ditanda dalam semakan sebenar.",
+    "draft": "Draf",
+    "glows": "Kekuatan",
+    "grows": "Peluang",
+    "next": "Langkah seterusnya",
+    "cards": "Kad bimbingan",
+    "citeTip": "Nombor # menunjukkan detik yang menjadi asas setiap ayat; ayat tanpa bukti dibuang.",
+    "toneTip": "Pengawal Nada telah mengubah {n} frasa yang menghakimi.",
+    "offline": "(Didraf di luar talian, tanpa kunci AI.)",
+    "approveTip": "Dalam semakan sebenar, anda kini akan menyunting, menyemak tag dan Lulus & kongsi — tiada apa-apa sampai kepada pendidik sebelum anda berbuat demikian. Di sini, tiada apa-apa disimpan.",
+    "again": "Berlatih lagi"
+  },
+  "mfa": {
+    "title": "Log masuk dua langkah",
+    "isOn": "Hidup. Selepas kata laluan, anda memasukkan kod daripada aplikasi pengesah anda.",
+    "isOff": "Mati. Hidupkan untuk perlindungan tambahan: selepas kata laluan anda juga memasukkan kod daripada aplikasi di telefon anda.",
+    "requiredHint": "Peranan anda memerlukan log masuk dua langkah. Sediakan aplikasi pengesah (seperti Microsoft Authenticator atau Google Authenticator) untuk meneruskan.",
+    "setupHint": "Gunakan aplikasi pengesah di telefon anda, seperti Microsoft Authenticator atau Google Authenticator.",
+    "setUp": "Sediakan log masuk dua langkah",
+    "setupTitle": "Sediakan log masuk dua langkah",
+    "preparing": "Menyediakan…",
+    "qrAlt": "Kod QR untuk diimbas dengan aplikasi pengesah anda",
+    "orType": "Imbas kod dengan aplikasi, atau taip kunci ini:",
+    "secretLabel": "Kunci persediaan",
+    "codeLabel": "Kod 6 digit daripada aplikasi",
+    "turnOn": "Hidupkan",
+    "verify": "Teruskan",
+    "verifyTitle": "Masukkan kod anda",
+    "verifyHint": "Buka aplikasi pengesah anda dan taip kod 6 digit untuk Tend.",
+    "wrongCode": "Kod itu tidak berjaya. Semak masa di telefon anda dan cuba kod terbaharu.",
+    "noFactor": "Tiada aplikasi pengesah disediakan untuk akaun ini. Sila tanya pentadbir anda.",
+    "enrolFailed": "Tidak dapat memulakan persediaan. Sila cuba lagi.",
+    "notNow": "Bukan sekarang",
+    "turnOff": "Matikan",
+    "turnedOff": "Log masuk dua langkah dimatikan",
+    "turnOffFailed": "Tidak dapat dimatikan"
   }
 }

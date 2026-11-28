@@ -1,13 +1,14 @@
 'use client';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+
 import { toast } from 'sonner';
 import { syncNow } from '@/app/actions/catalogue';
 import { Button } from '@/components/ui/button';
+import { useBusy } from '@/lib/use-busy';
 
 export function SyncButton() {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('programmes');
   return (
     <Button

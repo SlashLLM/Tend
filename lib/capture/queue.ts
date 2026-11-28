@@ -6,7 +6,7 @@
 export type QueuedItem = {
   key: string; // `${obsId}:${kind}:${seq}`
   obsId: string;
-  kind: 'audio_chunk' | 'photo' | 'note' | 'moment' | 'video';
+  kind: 'audio_chunk' | 'ambient_chunk' | 'photo' | 'note' | 'moment' | 'video';
   seq: number;
   t: number;
   text?: string;
@@ -81,6 +81,28 @@ export async function endRequested(obsId: string): Promise<boolean> {
   return !!(await tx<{ obsId: string } | undefined>('readonly', (s) => s.get(obsId), ENDS));
 }
 
+/**
+ * Take the pending End for sending — atomically (read + delete in one IndexedDB transaction), so the
+ * page and the service worker can never both send it (a second /end would run the pipeline twice).
+ * Returns false if there was none or the other side already took it. Put it back with requestEnd on failure.
+ */
+export async function claimEnd(obsId: string): Promise<boolean> {
+  const db = await open();
+  return new Promise((resolve, reject) => {
+    const t = db.transaction(ENDS, 'readwrite');
+    const store = t.objectStore(ENDS);
+    const get = store.get(obsId);
+    let had = false;
+    get.onsuccess = () => {
+      had = !!get.result;
+      if (had) store.delete(obsId);
+    };
+    t.oncomplete = () => resolve(had);
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error ?? new Error('transaction aborted')); // never leave a sync waiting forever
+  });
+}
+
 export async function cancelEnd(obsId: string) {
   await tx('readwrite', (s) => s.delete(obsId), ENDS);
 }
@@ -142,4 +164,42 @@ export async function flush(
     }
   }
   return { sent, left: (await pending(obsId)).length };
+}
+
+/** Notices the service worker leaves for items it had to drop (public/sw.js `dropped`). */
+const NOTICES = 'tend-notices';
+const DROPPED_URL = '/__tend/dropped';
+export type DroppedNotice = { obsId: string; key: string; kind: QueuedItem['kind']; error: string; at: number };
+
+/** This observation's dropped-item notices, removed once read so each is shown once. */
+export async function readDroppedNotices(obsId: string): Promise<DroppedNotice[]> {
+  if (typeof caches === 'undefined') return [];
+  try {
+    const cache = await caches.open(NOTICES);
+    const res = await cache.match(DROPPED_URL);
+    if (!res) return [];
+    const all = (await res.json()) as DroppedNotice[];
+    const mine = all.filter((d) => d.obsId === obsId);
+    if (mine.length) {
+      const rest = all.filter((d) => d.obsId !== obsId);
+      await cache.put(DROPPED_URL, new Response(JSON.stringify(rest), { headers: { 'content-type': 'application/json' } }));
+    }
+    return mine;
+  } catch {
+    return [];
+  }
+}
+
+/** Everything still waiting to upload, across observations (warned about at sign-out). */
+export async function pendingTotal(): Promise<number> {
+  return tx<number>('readonly', (s) => s.count());
+}
+
+/**
+ * Forget the whole capture queue and any pending End. Used at sign-out: queued items belong to the
+ * person signing out, and must never be sent later under the next person's session on this device.
+ */
+export async function clearQueue(): Promise<void> {
+  await tx('readwrite', (s) => s.clear());
+  await tx('readwrite', (s) => s.clear(), ENDS);
 }

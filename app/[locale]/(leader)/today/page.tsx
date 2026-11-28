@@ -9,6 +9,8 @@ import { dateline, firstName } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
 import { buildTodayQueue, NEW_REFLECTION_DAYS, perEducator, thisWeek, type PerEducator, type QueueObs } from '@/lib/today';
 import { pageTitle } from '@/lib/i18n/meta';
+import { redirect as goTo } from 'next/navigation';
+import { isMentorOnly } from '@/lib/auth/roles';
 
 export const generateMetadata = pageTitle('today');
 
@@ -19,6 +21,7 @@ const KIND = {
 } as const;
 
 export default async function TodayPage() {
+  if (isMentorOnly((await getSession())!.memberships)) goTo('/observe');
   const t = await getTranslations();
   const format = await getFormatter();
   const locale = await getLocale();
@@ -35,7 +38,8 @@ export default async function TodayPage() {
     // Learning items educators added to their plan, waiting for the leader to endorse (PRD M6.6).
     supabase.from('idp_action').select('id, goal:idp_goal_id!inner(idp:idp_id!inner(educator_id, educator:educator_id(full_name)))').eq('status', 'proposed'),
     // Journal entries educators chose to share this week (RLS: shared only, own centre).
-    supabase.from('reflection').select('id, educator_id, educator:educator_id(full_name)').eq('visibility', 'shared').gte('created_at', since),
+    // Standalone entries only, like the Educator 360 section this links to (observation reflections are read with the notes).
+    supabase.from('reflection').select('id, educator_id, educator:educator_id(full_name)').eq('visibility', 'shared').is('observation_id', null).gte('created_at', since),
   ]);
 
   const rows: QueueObs[] = (data ?? []).map((r) => ({

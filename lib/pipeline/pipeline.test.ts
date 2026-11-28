@@ -250,9 +250,9 @@ describe('runPipeline · offline on the demo script', () => {
   });
 });
 
-describe('runPipeline · with GPT-6 Luna (mocked)', () => {
+describe('runPipeline · with Gemini (mocked)', () => {
   /** Mock returns: segment, tag (incl. an OFF-LIST indicator), draft (incl. an uncited + a judgemental sentence), cards. */
-  function lunaMock(unitCount: number) {
+  function aiMock(unitCount: number) {
     const replies: ((prompt: string) => string)[] = [
       () => JSON.stringify({ units: DEMO_DICTATION.slice(0, unitCount).map((d) => ({ text: d.text, start_ms: d.t, end_ms: d.t + 10_000 })) }),
       (prompt) => {
@@ -293,18 +293,18 @@ describe('runPipeline · with GPT-6 Luna (mocked)', () => {
     });
   }
 
-  it('uses Luna, drops off-list tags and uncited sentences, rewrites judgemental wording, logs every call', async () => {
+  it('uses the AI model, drops off-list tags and uncited sentences, rewrites judgemental wording, logs every call', async () => {
     const runs: AiRunRecord[] = [];
-    const model = lunaMock(5); // one model instance across all steps
+    const model = aiMock(5); // one model instance across all steps
     const gw = createGateway({ resolveModel: () => model, logRun: (r) => void runs.push(r) });
     const out = await runPipeline(
       { orgId: 'org', observationId: 'obs', items: demoItems(), roster: ROSTER, docs: DOCS, ctx: CTX, lastLevels: '' },
       { gateway: gw, setStep: () => {}, newId },
     );
-    expect(out.mode).toBe('luna');
+    expect(out.mode).toBe('ai');
     expect(runs.map((r) => r.task), JSON.stringify(runs.map((r) => r.error))).toEqual(['segment', 'tag', 'feedback.write', 'cards']);
-    expect(runs.every((r) => r.model === 'gpt-6-luna' && r.ok)).toBe(true);
-    expect(leaksName(JSON.stringify(out.units), ROSTER)).toBe(false); // Luna output re-redacted
+    expect(runs.every((r) => r.model === 'gemini-3.1-flash-lite' && r.ok)).toBe(true);
+    expect(leaksName(JSON.stringify(out.units), ROSTER)).toBe(false); // model output re-redacted
     const offList = (globalThis as { __offList?: string }).__offList!;
     expect(offList).toBeTruthy();
     expect(out.tags.filter((t) => t.unitIdx === 3).map((t) => t.indicator)).not.toContain(offList);
@@ -316,7 +316,7 @@ describe('runPipeline · with GPT-6 Luna (mocked)', () => {
     expect(out.cards[0]?.title ?? '3 question stems that stretch thinking').toBe('3 question stems that stretch thinking');
   });
 
-  it('falls back to offline steps if Luna keeps returning invalid output', async () => {
+  it('falls back to offline steps if the model keeps returning invalid output', async () => {
     const broken = new MockLanguageModelV4({
       doGenerate: async () => ({ content: [{ type: 'text', text: 'not json' }], finishReason: { unified: 'stop', raw: 'stop' }, usage: { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } }, warnings: [] }),
     });

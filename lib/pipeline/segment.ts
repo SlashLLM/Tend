@@ -9,7 +9,7 @@ const SENTENCE = /(?<=[.!?])\s+(?=[A-Z“"‘'(])/;
 /** Build a timeline of text pieces from transcripts and notes. */
 export function timeline(items: CaptureItem[]) {
   return items
-    .filter((i) => (i.kind === 'audio_chunk' && i.transcript?.trim()) || (i.kind === 'note' && i.text?.trim()))
+    .filter((i) => ((i.kind === 'audio_chunk' || i.kind === 'ambient_chunk') && i.transcript?.trim()) || (i.kind === 'note' && i.text?.trim()))
     .sort((a, b) => a.t_offset_ms - b.t_offset_ms)
     .map((i) => ({ id: i.id, t: i.t_offset_ms, text: (i.kind === 'note' ? i.text : i.transcript)!.trim() }));
 }

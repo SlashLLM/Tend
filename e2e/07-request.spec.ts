@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { axe, signInAs } from './helpers';
 
 // Ravi and Farah have nothing scheduled in the demo world, so they can ask to be observed.

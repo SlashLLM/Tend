@@ -27,7 +27,7 @@ export type RetranscribeResult = { items: CaptureItem[]; improved: number; attem
 /** The prompt hint: QTT names and look-for words, plus class and educator — never children's names. */
 export function vocabularyPrompt(docs: Pick<IndicatorDoc, 'name'>[], extra: (string | null | undefined)[] = []): string {
   const terms = [...new Set([...extra.filter((x): x is string => !!x?.trim()), ...docs.map((d) => d.name)])];
-  // The model only reads the last ~224 tokens of a prompt; keep it short and put the names first.
+  // A short hint transcribes best; keep it compact and put the names first.
   const out: string[] = [];
   let len = 0;
   for (const t of terms) {
@@ -42,7 +42,7 @@ export async function retranscribeClips(items: CaptureItem[], clips: AudioClip[]
   const now = deps.now ?? Date.now;
   const deadline = now() + (opts.deadlineMs ?? 30_000);
   const concurrency = Math.max(1, opts.concurrency ?? 8);
-  const audio = clips.filter((c) => c.kind === 'audio_chunk' && c.storage_path).sort((a, b) => a.t_offset_ms - b.t_offset_ms);
+  const audio = clips.filter((c) => (c.kind === 'audio_chunk' || c.kind === 'ambient_chunk') && c.storage_path).sort((a, b) => a.t_offset_ms - b.t_offset_ms);
   const better = new Map<string, string>();
   let next = 0;
   let attempted = 0;

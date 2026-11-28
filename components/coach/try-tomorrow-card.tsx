@@ -1,17 +1,18 @@
 'use client';
 import { CheckCircle2, Lightbulb, Loader2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { logTriedIt } from '@/app/actions/coach';
+import { useBusy } from '@/lib/use-busy';
 
 type Card = { id: string; title: string; body: Record<string, string>; indicator: { code: string; name: string } | null };
 
 /** Micro-coaching card (PRD M5.1) with one-tap "Tried it" (M5.2). */
 export function TryTomorrowCard({ card, compact = false, triedOn = null }: { card: Card; compact?: boolean; /** Latest logged try (YYYY-MM-DD), from the server. */ triedOn?: string | null }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   // Starts from the saved attempt, so the card still shows "tried" after a refresh.
   const [done, setDone] = useState(triedOn !== null);
   const [justLogged, setJustLogged] = useState(false);

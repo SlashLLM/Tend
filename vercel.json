@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["sin1"],
-  "crons": [{ "path": "/api/cron/catalogue-sync", "schedule": "0 18 1 * *" }]
+  "crons": [
+    { "path": "/api/cron/catalogue-sync", "schedule": "0 18 1 * *" },
+    { "path": "/api/cron/media-retention", "schedule": "0 19 * * *" },
+    { "path": "/api/cron/nudges", "schedule": "0 1 * * *" }
+  ]
 }

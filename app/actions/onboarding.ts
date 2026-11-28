@@ -50,5 +50,7 @@ export async function completeOnboarding(input: z.input<typeof Input>): Promise<
   await setLocaleCookie(v.locale);
   revalidatePath('/', 'layout');
 
-  return { next: afterOnboardingPath(area, homePathFor(ms)) };
+  // First run only: educators go on to their needs analysis. Someone re-acknowledging an updated
+  // AI notice is already set up and goes home.
+  return { next: me.onboarded_at ? homePathFor(ms) : afterOnboardingPath(area, homePathFor(ms)) };
 }

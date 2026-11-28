@@ -31,13 +31,13 @@ No email is ever sent. An admin creates each account on the Admin page and gets 
 
 To give the very first admin a password (e.g. a fresh production project): `pnpm user:reset-password admin@your-org.sg`. On a hosted project, set **Auth → Providers → Email → minimum password length** to 10 and keep **sign-ups disabled**.
 
-### AI: GPT-6 Luna
+### AI: Gemini on Google Cloud Vertex AI
 
-Set `OPENAI_API_KEY` in `.env.local` and restart. Every AI step routes through `lib/ai/gateway.ts` (model per task in `lib/ai/models.ts`; override one task with e.g. `AI_MODEL_FEEDBACK_WRITE=gpt-6-sol`). Every call is logged to `ai_run` with tokens, cost and region. Check the key with `pnpm ai:smoke`.
+Set `GOOGLE_VERTEX_PROJECT` and a service account (see `.env.example`) in `.env.local` and restart. Calls run in `GOOGLE_VERTEX_LOCATION`, Singapore (`asia-southeast1`) by default. Every AI step routes through `lib/ai/gateway.ts`: the model per task is set in `lib/ai/models.ts` (Gemini 3.1 Flash-Lite, the cheapest current Gemini model that handles the work), and you can override all tasks with `AI_MODEL` or one task with e.g. `AI_MODEL_FEEDBACK_WRITE=gemini-3.5-flash`. Speech-to-text sends the audio to the same model (`lib/ai/stt.ts`). Every call is logged to `ai_run` with tokens, cost and region. Check the setup with `pnpm ai:smoke`; it also confirms the model is offered in your region.
 
-**Without a key, Tend runs fully in offline mode**: deterministic rule-based segmenting, tagging (BM25 over the QTT registry), cited drafting, Tone Guard, coaching cards and coach replies. Drafts are labelled "Drafted offline". Live audio transcription needs the key; until then leaders type or use keyboard dictation (or the demo dictation button).
+**Without credentials, Tend runs fully in offline mode**: deterministic rule-based segmenting, tagging (BM25 over the QTT registry), cited drafting, Tone Guard, coaching cards and coach replies. Drafts are labelled "Drafted offline". Live audio transcription needs Vertex AI; until then leaders type or use keyboard dictation (or the demo dictation button).
 
-> Residency: Singapore in-region inference for GPT-6 Luna is **not yet confirmed** (PRD Q4). The demo uses synthetic data only.
+> Residency: with the Singapore region, Vertex AI processes prompts and audio in Singapore. Confirm the chosen model is offered there (`pnpm ai:smoke`) before relying on it. The demo uses synthetic data only.
 
 ## The 5-minute demo path
 
@@ -56,7 +56,7 @@ pnpm e2e        # Playwright against local Supabase: desktop, then phone (resets
 ```
 
 - **Security (RLS) tests** attack every rule: other org/centre, educator-as-leader, direct writes, approval gate, reflect-first, private reflections, append-only audit log.
-- **Pipeline tests** cover redaction, segmentation, retrieval, shortlist-only tagging, citation enforcement, Tone Guard and a mocked GPT-6 Luna run.
+- **Pipeline tests** cover redaction, segmentation, retrieval, shortlist-only tagging, citation enforcement, Tone Guard and a mocked AI model run.
 - **E2E** covers every PRD journey including the full hero journey on desktop and phone, with axe (WCAG 2.2 AA) scans and no-horizontal-scroll checks.
 
 ## Architecture
@@ -65,7 +65,7 @@ Next.js 15 · TypeScript · Tailwind v4 · shadcn/ui · next-intl (en, 中文, B
 
 - `supabase/migrations` — schema, RLS, approval gate & feature functions (all state changes via `SECURITY DEFINER` functions).
 - `supabase/seed` — QTT framework (46 indicators), registry, deterministic synthetic world.
-- `lib/pipeline` — the 11-step AI pipeline (offline + Luna), `lib/coach` — guardrails + coach, `lib/ranking` — pathway formula.
+- `lib/pipeline` — the 11-step AI pipeline (offline + AI), `lib/coach` — guardrails + coach, `lib/ranking` — pathway formula.
 - `app/[locale]/(educator|leader|hq|admin)` — role areas; `app/api` — capture upload, pipeline trigger, coach, media, metrics.
 
 ## Known gaps (pilot work)

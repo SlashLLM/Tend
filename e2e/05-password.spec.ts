@@ -1,4 +1,5 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+import type { Browser, Page } from '@playwright/test';
 import { axe, signInAs } from './helpers';
 
 /** Email + password sign-in: admin-issued temporary passwords, forced change, admin reset, self-service change. */

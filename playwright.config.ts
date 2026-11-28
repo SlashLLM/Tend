@@ -36,6 +36,10 @@ export default defineConfig({
     stdout: 'pipe', // server errors show up in the test output
     env: {
       DEMO_MODE: '1',
+      // Voice input without a network call: /api/stt returns a fixed sentence (honoured only with DEMO_MODE).
+      STT_FAKE: '1',
+      // Lets e2e/11-retention call the daily cron routes (test server only).
+      CRON_SECRET: 'e2e-cron-secret',
       NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
       ...(process.env.E2E_LIVE_AI === '1' ? {} : { AI_FORCE_OFFLINE: '1' }),
     },

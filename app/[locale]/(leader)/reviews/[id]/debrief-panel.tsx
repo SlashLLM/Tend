@@ -1,13 +1,14 @@
 'use client';
 import { CheckCircle2, Loader2, Timer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { completeDebrief } from '@/app/actions/review';
 import type { Agenda } from '@/lib/debrief';
+import { useBusy } from '@/lib/use-busy';
 
 /** Debrief Mode (PRD M4.18): agenda, 15-minute timer, notes, agreed actions straight into the IDP. */
 export function DebriefPanel({ obsId, agenda, completed, notes: initialNotes, canRun, goals, suggestedAction, suggestedGoal }: {
@@ -18,7 +19,7 @@ export function DebriefPanel({ obsId, agenda, completed, notes: initialNotes, ca
   const [notes, setNotes] = useState(initialNotes);
   const [action, setAction] = useState(suggestedAction);
   const [goal, setGoal] = useState(suggestedGoal ?? goals[0]?.id ?? '');
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('debrief');
 
   useEffect(() => {

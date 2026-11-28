@@ -135,3 +135,12 @@ export async function completeDebrief(obsId: string, notes: string, actions: { g
   if (error) throw new Error(error.message);
   revalidatePath('/', 'layout');
 }
+
+/** A mentor (observer without approval rights) hands the draft to the centre's leaders, who approve and share it. */
+export async function handToLeader(obsId: string) {
+  uuid.parse(obsId);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('hand_to_leader', { p_obs: obsId, p_note: null });
+  if (error) throw new Error(error.message);
+  revalidatePath('/', 'layout');
+}

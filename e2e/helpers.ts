@@ -17,6 +17,8 @@ export async function signInAs(page: Page, who: keyof typeof PERSONA, locale: ''
   await page.goto(locale ? `/${locale}/login` : '/login');
   await page.getByRole('button', { name: new RegExp(PERSONA[who]) }).click();
   await page.waitForURL((u) => !u.pathname.endsWith('/login'));
+  // the landing page loaded with a full navigation: let React hydrate before the test acts on it
+  await page.locator('html[data-hydrated]').waitFor({ state: 'attached', timeout: 8_000 }).catch(() => {});
 }
 
 export async function expectNoHorizontalScroll(page: Page) {
@@ -50,5 +52,5 @@ export async function clickUntilUrl(page: Page, link: Locator, url: RegExp) {
   await expect(async () => {
     if (!url.test(page.url())) await link.click();
     await expect(page).toHaveURL(url, { timeout: 3_000 });
-  }).toPass({ timeout: 20_000 });
+  }).toPass({ timeout: 45_000 }); // dev server: a page's first visit compiles it
 }

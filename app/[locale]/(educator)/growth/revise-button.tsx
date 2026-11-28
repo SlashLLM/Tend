@@ -1,13 +1,14 @@
 'use client';
 import { PenLine } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { reviseIdp } from '@/app/actions/idp';
+import { useBusy } from '@/lib/use-busy';
 
 export function ReviseButton({ idpId }: { idpId: string }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy({ reloadIfStillHereMs: 2500 });
   const t = useTranslations('growth');
   return (
     <Button
@@ -22,6 +23,7 @@ export function ReviseButton({ idpId }: { idpId: string }) {
           } catch (e) {
             console.error(e);
             toast.error(t('reviseFailed'));
+            throw e; // not a success: no reload
           }
         })
       }

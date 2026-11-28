@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { Figtree, Noto_Sans } from 'next/font/google';
+import { Figtree, Noto_Sans, Noto_Sans_Tamil } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { ServiceWorker } from '@/components/shell/service-worker';
+import { HydrationMark } from '@/components/shell/hydration-mark';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { getSession } from '@/lib/auth/session';
@@ -12,6 +13,8 @@ import '../globals.css';
 
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', display: 'swap' });
 const notoSans = Noto_Sans({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
+// One family across the four languages (PRD §9): Noto Sans Tamil for தமிழ்.
+const notoTamil = Noto_Sans_Tamil({ subsets: ['tamil'], variable: '--font-tamil', display: 'swap', preload: false });
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -37,11 +40,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
 
   return (
     <html lang={LOCALE_META[locale].htmlLang} style={{ ['--text-scale' as string]: String(textScale) }} suppressHydrationWarning>
-      <body className={`${figtree.variable} ${notoSans.variable}`}>
+      <body className={`${figtree.variable} ${notoSans.variable} ${notoTamil.variable}`}>
         <NextIntlClientProvider locale={locale} messages={messages} timeZone="Asia/Singapore">
           <TooltipProvider>{children}</TooltipProvider>
           <Toaster position="top-center" />
           <ServiceWorker />
+          <HydrationMark />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -9,7 +9,7 @@
  * Uploads are idempotent on the server (observation + kind + seq), so the page and this worker can
  * both send the same item safely.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `tend-static-${VERSION}`;
 const PAGE_CACHE = `tend-pages-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -21,7 +21,8 @@ const STORE = 'queue';
 const ENDS = 'ends';
 const SYNC_TAG = 'tend-capture';
 
-const CAPTURE_PAGE = /^(\/(zh|ms))?\/observe\/[0-9a-f-]{36}\/?$/;
+// Every non-default locale prefix (keep in step with LOCALES in i18n/routing.ts; lib/sw-locales.test.ts checks it).
+const CAPTURE_PAGE = /^(\/(zh|ms|ta))?\/observe\/[0-9a-f-]{36}\/?$/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(STATIC_CACHE).then((c) => c.add(new Request(OFFLINE_URL, { cache: 'reload' }))).then(() => self.skipWaiting()));
@@ -31,7 +32,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('tend-') && k !== STATIC_CACHE && k !== PAGE_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('tend-') && k !== STATIC_CACHE && k !== PAGE_CACHE && k !== NOTICES).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -41,9 +42,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Sign-out: forget cached capture pages before the session goes.
+  // Sign-out: forget cached capture pages, notices and the capture queue before the session goes
+  // (the sign-out button has already warned about anything still waiting to upload).
   if (req.method === 'POST' && url.pathname === '/auth/signout') {
-    event.respondWith(caches.delete(PAGE_CACHE).then(() => fetch(req)));
+    event.respondWith(Promise.all([caches.delete(PAGE_CACHE), caches.delete(NOTICES), clearQueue()]).then(() => fetch(req)));
     return;
   }
   if (req.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return;
@@ -118,6 +120,33 @@ function req(db, store, mode, fn) {
   });
 }
 
+function claimEnd(db, obsId) {
+  return new Promise((resolve, reject) => {
+    const t = db.transaction(ENDS, 'readwrite');
+    const store = t.objectStore(ENDS);
+    const get = store.get(obsId);
+    let had = false;
+    get.onsuccess = () => {
+      had = !!get.result;
+      if (had) store.delete(obsId);
+    };
+    t.oncomplete = () => resolve(had);
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error || new Error('transaction aborted'));
+  });
+}
+
+/** At sign-out: the queued items and Ends belong to the person leaving, never to the next session. */
+async function clearQueue() {
+  try {
+    const db = await openDb();
+    await req(db, STORE, 'readwrite', (s) => s.clear());
+    await req(db, ENDS, 'readwrite', (s) => s.clear());
+  } catch {
+    /* best effort: the sign-out itself must go ahead */
+  }
+}
+
 let draining = null;
 
 /** Upload everything queued, oldest first per observation; then send any End that is now unblocked. */
@@ -155,6 +184,8 @@ async function run(fromSync) {
         break; // server trouble: keep the order, try later
       } else if (it.attempts >= 2) {
         await req(db, STORE, 'readwrite', (s) => s.delete(it.key)); // refused for good (same rule as the page)
+        const error = await res.json().then((b) => b.error || `HTTP ${res.status}`).catch(() => `HTTP ${res.status}`);
+        await dropped({ obsId, key: it.key, kind: it.kind, error });
       } else {
         await req(db, STORE, 'readwrite', (s) => s.put({ ...it, attempts: it.attempts + 1 }));
       }
@@ -167,12 +198,17 @@ async function run(fromSync) {
     for (const e of ends) {
       const left = await req(db, STORE, 'readonly', (s) => s.index('obsId').count(e.obsId));
       if (left > 0) continue;
+      // Claim it atomically: the capture page may be sending the same End (see claimEnd in queue.ts).
+      if (!(await claimEnd(db, e.obsId))) continue;
       try {
         const res = await fetch(`/api/observations/${e.obsId}/end`, { method: 'POST', credentials: 'same-origin' });
-        // 409 = already ended elsewhere; any other 4xx will not get better by retrying
-        if (res.ok || (res.status >= 400 && res.status < 500)) await req(db, ENDS, 'readwrite', (s) => s.delete(e.obsId));
-        if (res.ok) notify(e.obsId);
+        // 409 = already ended elsewhere: the page can move on to the review either way.
+        if (res.ok || res.status === 409) notify(e.obsId);
+        // 5xx → put it back; other 4xx will not get better by retrying → tell the page so it stops waiting
+        else if (res.status >= 500) await req(db, ENDS, 'readwrite', (s) => s.put(e));
+        else await post({ type: 'tend:end-failed', obsId: e.obsId, status: res.status });
       } catch {
+        await req(db, ENDS, 'readwrite', (s) => s.put(e));
         networkDown = true;
         break;
       }
@@ -182,7 +218,29 @@ async function run(fromSync) {
   if (networkDown && fromSync) throw new Error('offline');
 }
 
-async function notify(obsId) {
+async function post(msg) {
   const clients = await self.clients.matchAll({ type: 'window' });
-  for (const c of clients) c.postMessage({ type: 'tend:ended', obsId });
+  for (const c of clients) c.postMessage(msg);
+}
+
+function notify(obsId) {
+  return post({ type: 'tend:ended', obsId });
+}
+
+/**
+ * An item the server refused for good. Open capture pages are told now; the notice is also kept
+ * (Cache Storage, read by the capture page when it opens) so a page opened later does not show
+ * "All saved" with evidence missing.
+ */
+const NOTICES = 'tend-notices';
+const DROPPED_URL = '/__tend/dropped';
+async function dropped(d) {
+  await post({ type: 'tend:dropped', ...d });
+  try {
+    const cache = await caches.open(NOTICES);
+    const prev = await cache.match(DROPPED_URL).then((r) => (r ? r.json() : [])).catch(() => []);
+    await cache.put(DROPPED_URL, new Response(JSON.stringify([...prev, { ...d, at: Date.now() }].slice(-50)), { headers: { 'content-type': 'application/json' } }));
+  } catch {
+    /* best effort */
+  }
 }

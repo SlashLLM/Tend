@@ -1,5 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { axe, expectNoHorizontalScroll, signInAs } from './helpers';
+
+// Chromium's fake microphone, for the spoken reflection (the transcript comes from STT_FAKE).
+test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] }, permissions: ['microphone'] });
 
 /**
  * PRD §6 hero journey: Sandra observes Aisha → AI draft → review → approve → Aisha reflects first
@@ -97,6 +100,12 @@ test.describe.serial('Hero journey · Sandra observes Aisha @mobile', () => {
     await page.getByRole('link', { name: /New growth notes · K1 story time/ }).click();
     await expect(page.getByRole('heading', { name: /how do you think it went/ })).toBeVisible();
     await expect(page.getByRole('article', { name: 'Glow' })).toHaveCount(0); // locked
+    // she can SAY her reflection (PRD step 6: "records a 30-second reflection"); it lands in the box to check
+    await page.getByRole('button', { name: 'Speak instead of typing (up to 30 seconds)' }).click();
+    await expect(page.getByText(/Recording… \d+ of 30 s/)).toBeVisible();
+    await page.waitForTimeout(1_500);
+    await page.getByRole('button', { name: 'Stop recording' }).click();
+    await expect(page.getByLabel('Your reflection')).toHaveValue(/open questions/, { timeout: 15_000 });
     await page.getByLabel('Your reflection').fill('The children went quiet when I asked why. I moved on too quickly.');
     await page.getByRole('button', { name: /Save reflection and read my notes/ }).click();
 

@@ -76,3 +76,18 @@ export async function openCoachThread(threadId: string): Promise<{ role: 'user' 
   if (error) throw new Error(error.message);
   return (data ?? []) as { role: 'user' | 'assistant'; content: string; created_at: string }[];
 }
+
+/** Answer a gentle nudge: "Tried it" logs the strategy (feeds the strategy-application KPI); either way it is read. */
+export async function answerNudge(notificationId: string, tried: boolean) {
+  z.string().uuid().parse(notificationId);
+  const supabase = await createClient();
+  const { data: n } = await supabase.from('notification').select('id, kind, payload').eq('id', notificationId).maybeSingle();
+  if (!n || n.kind !== 'nudge') throw new Error('Not found');
+  const cardId = (n.payload as { card_id?: string } | null)?.card_id;
+  if (tried && cardId) {
+    const { error } = await supabase.rpc('log_strategy_attempt', { p_card: cardId, p_note: null });
+    if (error) throw new Error(error.message);
+  }
+  await supabase.from('notification').update({ read_at: new Date().toISOString() }).eq('id', notificationId);
+  revalidatePath('/', 'layout');
+}

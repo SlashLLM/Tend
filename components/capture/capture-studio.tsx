@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { blurFaces } from '@/lib/capture/blur';
 import { blurVideo, VIDEO_MAX_SECONDS, VideoTooLongError } from '@/lib/capture/video-blur';
 import { deviceStart, elapsedSince, forgetStart, recallStart, rememberStart, resumeStart } from '@/lib/capture/clock';
-import { endRequested, enqueue, flush, pending, requestEnd } from '@/lib/capture/queue';
+import { cancelEnd, claimEnd, endRequested, enqueue, flush, pending, readDroppedNotices, requestEnd } from '@/lib/capture/queue';
 import { segmentedRecorder, type RecorderLike, type SegmentedRecorder } from '@/lib/capture/recorder';
 import { DEMO_DICTATION } from '@/lib/pipeline/demo-script';
 import { startCapture } from '@/app/actions/observation';
@@ -18,7 +18,7 @@ import { formatMs } from '@/lib/levels';
 
 type Line = { key: string; t: number; text: string; kind: 'note' | 'speech' | 'moment' | 'photo' };
 
-const KINDS = new Set(['audio_chunk', 'photo', 'note', 'moment', 'video']);
+const KINDS = new Set(['audio_chunk', 'ambient_chunk', 'photo', 'note', 'moment', 'video']);
 
 type Props = {
   obsId: string;
@@ -27,10 +27,12 @@ type Props = {
   elapsedMs: number | null;
   demo: boolean;
   liveTranscription: boolean;
+  /** The class has parental consent for classroom audio on file (PRD M4 ambient recording). */
+  ambientAllowed?: boolean;
 };
 
 /** Live capture (PRD M4-B): eyes on the class, big thumb-zone controls, nothing lost offline. */
-export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTranscription }: Props) {
+export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTranscription, ambientAllowed = false }: Props) {
   const router = useRouter();
   const tr = useTranslations('capture');
   const [status, setStatus] = useState<'ready' | 'capturing' | 'ending'>(initialStatus === 'capturing' ? 'capturing' : 'ready');
@@ -38,6 +40,8 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
   const [t0, setT0] = useState<number | null>(() => (elapsedMs === null ? null : deviceStart(elapsedMs)));
   const [now, setNow] = useState(Date.now());
   const [recording, setRecording] = useState(false);
+  /** Dictation (the leader speaks quietly) or, with consent on file, the room's own audio. */
+  const [mode, setMode] = useState<'dictation' | 'ambient'>('dictation');
   const [lines, setLines] = useState<Line[]>([]);
   const [note, setNote] = useState('');
   const [queued, setQueued] = useState(0);
@@ -52,6 +56,7 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
   const lastSeq = useRef(0);
   const flushing = useRef(false);
   const flushAgain = useRef(false);
+  const finishingEnd = useRef(false);
 
   const elapsed = () => elapsedSince(t0);
   const nextSeq = () => {
@@ -59,6 +64,20 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
     lastSeq.current = s;
     return s;
   };
+
+  const droppedToast = useCallback((kind: string, error: string) => {
+    console.error('capture item failed', error);
+    toast.error(tr('itemFailed', { kind: tr(`kind.${KINDS.has(kind) ? kind : 'item'}`) }), { duration: 10_000 });
+  }, [tr]);
+  // The server refused the End for good (not a network blip): stop waiting and let the leader act.
+  // Await the delete first: changing `status` re-runs the effect that looks for a queued End, and it
+  // must not find this one still there (that would put the screen straight back into "waiting").
+  const endRefused = useCallback(async () => {
+    await cancelEnd(obsId).catch(() => {});
+    setEndQueued(false);
+    setStatus('capturing');
+    toast.error(tr('endFailed'));
+  }, [obsId, tr]);
 
   const sync = useCallback(async function run(): Promise<void> {
     // An item added while a flush is running must not wait for the 5 s retry, and the count shown
@@ -75,17 +94,30 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
         (u) => {
           if (u.transcript) setLines((l) => [...l, { key: u.key, t: Number(u.key.split(':')[2]), text: u.transcript!, kind: 'speech' }]);
         },
-        (d) => {
-          console.error('capture item failed', d.error);
-          toast.error(tr('itemFailed', { kind: tr(`kind.${KINDS.has(d.kind) ? d.kind : 'item'}`) }), { duration: 10_000 });
-        },
+        (d) => droppedToast(d.kind, d.error),
       );
       setQueued(left);
+      // An End tapped with no signal: once this screen has uploaded the last item, it can send the
+      // End itself (the service worker does it too; whichever comes first wins — /end is idempotent).
+      if (left === 0 && navigator.onLine && !finishingEnd.current && (await claimEnd(obsId))) {
+        finishingEnd.current = true;
+        const res = await fetch(`/api/observations/${obsId}/end`, { method: 'POST' }).catch(() => null);
+        if (res && (res.ok || res.status === 409)) {
+          forgetStart(obsId);
+          router.push(`/reviews/${obsId}`);
+        } else if (!res || res.status >= 500) {
+          await requestEnd(obsId); // network or server trouble: put it back for the next try
+          finishingEnd.current = false;
+        } else {
+          await endRefused(); // a 4xx will not get better by retrying
+          finishingEnd.current = false;
+        }
+      }
     } finally {
       flushing.current = false;
     }
     if (flushAgain.current) await run();
-  }, [obsId, tr]);
+  }, [obsId, router, droppedToast, endRefused]);
 
   // Keep the true start across offline reloads of a cached copy of this page (see resumeStart).
   useEffect(() => {
@@ -101,11 +133,15 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
     if (!('serviceWorker' in navigator)) return;
     navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ type: 'tend:cache-page', url: window.location.pathname })).catch(() => {});
     const onMsg = (e: MessageEvent) => {
-      if (e.data?.type === 'tend:ended' && e.data.obsId === obsId) {
+      if (e.data?.obsId !== obsId) return;
+      if (e.data.type === 'tend:ended') {
         forgetStart(obsId);
         router.push(`/reviews/${obsId}`);
-      }
+      } else if (e.data.type === 'tend:end-failed') void endRefused();
+      else if (e.data.type === 'tend:dropped') droppedToast(e.data.kind, e.data.error);
     };
+    // Items the service worker had to drop while this page was closed.
+    void readDroppedNotices(obsId).then((list) => list.forEach((d) => droppedToast(d.kind, d.error)));
     navigator.serviceWorker.addEventListener('message', onMsg);
     void endRequested(obsId).then((yes) => {
       if (yes) {
@@ -114,7 +150,7 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
       }
     });
     return () => navigator.serviceWorker.removeEventListener('message', onMsg);
-  }, [obsId, router, status]);
+  }, [obsId, router, status, endRefused, droppedToast]);
 
   useEffect(() => {
     const tick = setInterval(() => setNow(Date.now()), 1000);
@@ -128,7 +164,7 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
     return () => { clearInterval(tick); clearInterval(retry); window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, [obsId, sync]);
 
-  async function add(kind: 'note' | 'moment' | 'photo' | 'video' | 'audio_chunk', payload: { text?: string; blob?: Blob }, t = elapsed()) {
+  async function add(kind: 'note' | 'moment' | 'photo' | 'video' | 'audio_chunk' | 'ambient_chunk', payload: { text?: string; blob?: Blob }, t = elapsed()) {
     const seq = nextSeq();
     await enqueue({ obsId, kind, seq, t, ...payload });
     setQueued((q) => q + 1);
@@ -166,7 +202,9 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
       return;
     }
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      // Room audio keeps the room's sound (no noise suppression); dictation keeps only the leader's voice.
+      const room = mode === 'ambient' && ambientAllowed;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: room ? { echoCancellation: false, noiseSuppression: false, autoGainControl: true } : { echoCancellation: true, noiseSuppression: true } });
       const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
       // 5-second, self-contained clips → live transcript within ~2 s of each clip (lib/capture/recorder.ts)
       const seg = segmentedRecorder({
@@ -174,7 +212,7 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
         create: () => new MediaRecorder(stream, mime ? { mimeType: mime } : undefined) as unknown as RecorderLike,
         segmentMs: 5000,
         now: elapsed,
-        onClip: (blob, startMs) => void add('audio_chunk', { blob }, startMs),
+        onClip: (blob, startMs) => void add(room ? 'ambient_chunk' : 'audio_chunk', { blob }, startMs),
       });
       seg.start();
       recRef.current = seg;
@@ -263,7 +301,7 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
       return;
     }
     const res = await fetch(`/api/observations/${obsId}/end`, { method: 'POST' }).catch(() => null);
-    if (!res?.ok) {
+    if (!res?.ok && res?.status !== 409) {
       toast.error(tr('endFailed'));
       setStatus('capturing');
       return;
@@ -324,6 +362,18 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
         <Button type="submit" variant="outline" className="min-h-12" aria-label={tr('addNote')}><PenLine aria-hidden /></Button>
       </form>
 
+      {ambientAllowed && (
+        <div role="radiogroup" aria-label={tr('audioMode')} className="flex flex-wrap items-center gap-2 text-sm">
+          {(['dictation', 'ambient'] as const).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} disabled={recording} onClick={() => setMode(m)}
+              className={cn('min-h-11 rounded-full border px-4', mode === m && 'border-primary bg-primary text-primary-foreground', recording && 'opacity-60')}>
+              {tr(m === 'dictation' ? 'modeDictation' : 'modeAmbient')}
+            </button>
+          ))}
+          <span className="text-xs text-muted-foreground">{tr('ambientConsent')}</span>
+        </div>
+      )}
+
       {/* thumb zone */}
       <div className="fixed inset-x-0 bottom-16 z-30 border-t bg-card/95 px-4 pb-4 pt-3 backdrop-blur md:bottom-0 md:left-60">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
@@ -338,7 +388,7 @@ export function CaptureStudio({ obsId, initialStatus, elapsedMs, demo, liveTrans
                 onChange={(e) => { void video(e.target.files?.[0]); e.target.value = ''; }} />
             </label>
           </div>
-          <button type="button" onClick={toggleMic} aria-pressed={recording} aria-label={recording ? tr('pauseDictation') : tr('recordDictation')}
+          <button type="button" onClick={toggleMic} aria-pressed={recording} aria-label={mode === 'ambient' ? (recording ? tr('pauseAmbient') : tr('recordAmbient')) : recording ? tr('pauseDictation') : tr('recordDictation')}
             className={cn('grid size-24 place-items-center rounded-full text-white shadow-lg transition-transform active:scale-95', recording ? 'tend-pulse bg-destructive' : 'bg-primary')}>
             {recording ? <Square className="size-9 fill-current" aria-hidden /> : <Mic className="size-10" aria-hidden />}
           </button>

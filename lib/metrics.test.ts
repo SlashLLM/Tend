@@ -8,7 +8,7 @@ const raw = {
   tagging_accuracy: { value: 0.66, target: 0.7, n: 500 },
   interpretation_acceptance: { value: null, target: 0.7 },
   strategy_application: { value: 0.75, target: 0.7 },
-  adoption: { value: 0.9, target: 0.8 },
+  adoption: { value: 0.9, target: 0.8, tour_completion: 0.5, first_action_days: { educator: 1.5, leader: null }, week3_active: 0.75 } as unknown as number,
   hours_saved_this_term: 120,
 };
 
@@ -31,7 +31,7 @@ describe('Sandbox metrics', () => {
   it('CSV escapes commas and quotes', () => {
     const csv = toCsv(t, { scope: 'Punggol, SG', generatedAt: '2026-11-06' });
     const lines = csv.trim().split('\n');
-    expect(lines).toHaveLength(8);
+    expect(lines).toHaveLength(11);
     expect(lines[0]).toBe('metric,value,target,met,how_measured,scope,generated_at');
     expect(csv).toContain('"Punggol, SG"');
     expect(csv).toContain('“This reflects my growth areas”');

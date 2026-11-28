@@ -10,13 +10,18 @@ import { runPipeline, type PipelineInput, type PipelineOutput, type Step } from 
 import type { CaptureItem, IndicatorDoc } from './types';
 
 /** Pipeline input plus the observation columns the save step needs, so it never re-reads them. */
-export type LoadedPipelineInput = PipelineInput & { frameworkVersionId: string; educatorId: string };
+export type LoadedPipelineInput = PipelineInput & {
+  frameworkVersionId: string;
+  educatorId: string;
+  /** TRUE values indicators (code → id + their framework version), when the centre uses the values lens. */
+  values?: { versionId: string; ids: Map<string, string> };
+};
 
 /** Load everything the pipeline needs (service role — runs after the leader's End). */
 export async function loadPipelineInput(admin: SupabaseClient, observationId: string): Promise<LoadedPipelineInput> {
   const { data: o, error } = await admin
     .from('observation')
-    .select('id, org_id, centre_id, educator_id, class_id, focus_goal_ids, framework_version_id, class:class_id(level), educator:educator_id(full_name, locale)')
+    .select('id, org_id, centre_id, educator_id, class_id, focus_goal_ids, framework_version_id, class:class_id(level), educator:educator_id(full_name, locale), centre:centre_id(true_lens)')
     .eq('id', observationId)
     .single();
   if (error || !o) throw new Error(`observation not found: ${error?.message}`);
@@ -28,6 +33,18 @@ export async function loadPipelineInput(admin: SupabaseClient, observationId: st
     admin.from('indicator').select('id, code, name, subdomain_code, subdomain_name, level_descriptors, look_fors').eq('framework_version_id', o.framework_version_id!),
     admin.from('idp_goal').select('id, current_level, target_level, indicator:indicator_id(code), idp!inner(educator_id, status)').eq('idp.educator_id', o.educator_id).eq('idp.status', 'active'),
   ]);
+  // Agape TRUE values lens (PRD M4), only when the centre switched it on.
+  let values: LoadedPipelineInput['values'];
+  if ((o.centre as unknown as { true_lens?: boolean } | null)?.true_lens) {
+    const { data: vs } = await admin
+      .from('indicator')
+      .select('id, code, framework_version_id, framework_version!inner(status, framework!inner(code))')
+      .eq('framework_version.status', 'active')
+      .eq('framework_version.framework.code', 'TRUE')
+      .eq('org_id', o.org_id);
+    const rows = (vs ?? []) as { id: string; code: string; framework_version_id: string }[];
+    if (rows.length) values = { versionId: rows[0].framework_version_id, ids: new Map(rows.map((r) => [r.code, r.id])) };
+  }
   const goalRows = (goals ?? []) as unknown as { id: string; current_level: number | null; target_level: number; indicator: { code: string } }[];
   const focusCodes = goalRows.filter((g) => (o.focus_goal_ids ?? []).includes(g.id)).map((g) => g.indicator.code);
 
@@ -48,6 +65,8 @@ export async function loadPipelineInput(admin: SupabaseClient, observationId: st
       locale: (o.educator as unknown as { locale?: string } | null)?.locale ?? 'en',
     },
     lastLevels: goalRows.map((g) => `${g.indicator.code}: L${g.current_level ?? '?'}`).join(', '),
+    valuesLens: !!values,
+    values,
   };
 }
 
@@ -90,6 +109,18 @@ export async function savePipelineOutput(admin: SupabaseClient, input: LoadedPip
       : Promise.resolve({ error: null }),
   ]);
   if (tagErr) throw new Error(`tags: ${tagErr.message}`);
+  // Values lens: a separate set of read-only tags on the TRUE framework (level is not meaningful here).
+  if (input.values && out.valueTags.length) {
+    const { error: vErr } = await admin.from('tag').insert(
+      out.valueTags
+        .filter((v) => input.values!.ids.has(v.code))
+        .map((v) => ({
+          org_id: org, observation_id: obs, evidence_unit_id: v.unitId, indicator_id: input.values!.ids.get(v.code)!, framework_version_id: input.values!.versionId,
+          level: 1, valence: 'glow', confidence: v.confidence, reason: v.reason, source: 'ai', state: 'suggested',
+        })),
+    );
+    if (vErr) throw new Error(`values: ${vErr.message}`);
+  }
   const { error: nErr } = await admin.from('narrative').insert({ org_id: org, observation_id: obs, version: (maxV?.version ?? 0) + 1, author: 'ai', content: out.narrative });
   if (nErr) throw new Error(`narrative: ${nErr.message}`);
   await admin.from('observation').update({ status: 'ai_draft', pipeline_step: `done:${out.mode}` }).eq('id', obs);
@@ -105,7 +136,7 @@ export async function processObservation(admin: SupabaseClient, observationId: s
       setStep: (s: Step) => progress.set(s),
       newId: randomUUID,
       // Regenerate skips it: the clips already carry their second-pass text.
-      retranscribe: aiMode() === 'luna' && opts.retranscribe !== false ? (items) => secondPass(admin, input, items) : undefined,
+      retranscribe: aiMode() === 'ai' && opts.retranscribe !== false ? (items) => secondPass(admin, input, items) : undefined,
     });
     await progress.flush();
     await savePipelineOutput(admin, input, out);

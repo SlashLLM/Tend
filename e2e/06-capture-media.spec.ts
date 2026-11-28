@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './fixtures';
+import type { Page } from '@playwright/test';
 import { captureItems, downloadCapture } from './db';
 import { signInAs } from './helpers';
 
@@ -61,7 +62,7 @@ test.describe('Capture · microphone and photos', () => {
 
     const transcript = page.getByLabel('Live transcript');
     if (LIVE_AI) {
-      // speech-to-text with the configured model (AI_STT_MODEL, default gpt-4o-mini-transcribe).
+      // speech-to-text with the configured model (AI_STT_MODEL, default Gemini 3.1 Flash-Lite).
       // The fake mic loops the sentence, so every full clip has speech in it.
       await expect(transcript).toContainText(/bear/i, { timeout: 30_000 });
       const after = await captureItems(id, 'audio_chunk');

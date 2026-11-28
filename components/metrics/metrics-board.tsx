@@ -37,6 +37,18 @@ export async function MetricsBoard({ raw, csvHref }: { raw: RawMetrics; csvHref:
               {x.met === true ? <CheckCircle2 className="size-4" aria-hidden /> : x.met === false ? <CircleDot className="size-4" aria-hidden /> : <CircleDashed className="size-4" aria-hidden />}
               {target(x.key)}{x.met === true ? t('onTrack') : x.met === false ? t('notYet') : t('noData')}
             </p>
+            {x.detail && (
+              <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-xs" aria-label={t('adoptionDetail.label')}>
+                <dt className="text-muted-foreground">{t('adoptionDetail.tour')}</dt>
+                <dd className="tabular-nums">{x.detail.tourCompletion == null ? '—' : `${Math.round(x.detail.tourCompletion * 100)}%`}</dd>
+                <dt className="text-muted-foreground">{t('adoptionDetail.firstEducator')}</dt>
+                <dd className="tabular-nums">{x.detail.firstActionDays.educator == null ? '—' : t('adoptionDetail.days', { n: x.detail.firstActionDays.educator })}</dd>
+                <dt className="text-muted-foreground">{t('adoptionDetail.firstLeader')}</dt>
+                <dd className="tabular-nums">{x.detail.firstActionDays.leader == null ? '—' : t('adoptionDetail.days', { n: x.detail.firstActionDays.leader })}</dd>
+                <dt className="text-muted-foreground">{t('adoptionDetail.week3')}</dt>
+                <dd className="tabular-nums">{x.detail.week3Active == null ? '—' : `${Math.round(x.detail.week3Active * 100)}%`}</dd>
+              </dl>
+            )}
             <details className="text-xs text-muted-foreground">
               <summary className="flex min-h-9 cursor-pointer items-center gap-1"><Info className="size-3.5" aria-hidden /> {t('howMeasured')}</summary>
               <p className="pt-1">{t.has(`kpi.${x.key}.how`) ? t(`kpi.${x.key}.how`) : x.how}</p>

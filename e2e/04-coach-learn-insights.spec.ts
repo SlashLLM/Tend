@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { axe, clickUntilUrl, expectNoHorizontalScroll, signInAs } from './helpers';
 
 
@@ -75,10 +75,10 @@ test.describe.serial('Day 5–6 · Coach, Reflect, Learn, Insights, Metrics, HQ,
   test('Insights: heatmap, drill-down, blind spots, learning group', async ({ page }) => {
     await signInAs(page, 'sandra');
     await page.goto('/insights');
-    const table = page.getByRole('table');
+    const table = page.getByRole('table').first(); // the heatmap (the PD plan below is a table too)
     await expect(table.getByRole('rowheader')).toHaveCount(13); // preschool educators
     await expect(page.getByText(/3\.4 Self-Regulation and Executive Function — \d+ of 13 educators growing/)).toBeVisible();
-    await expect(page.getByText(/2\.1\.3 Encouraging Awareness/)).toBeVisible();
+    await expect(page.getByText(/2\.1\.3 Encouraging Awareness/).first()).toBeVisible(); // blind spot (also listed in the PD plan)
     await clickUntilUrl(page, page.getByRole('link', { name: /^3\.4/ }).first(), /sd=3\.4/);
     await expect(page.getByRole('columnheader', { name: '3.4.2' })).toBeVisible();
     await page.goto('/insights');
@@ -97,7 +97,7 @@ test.describe.serial('Day 5–6 · Coach, Reflect, Learn, Insights, Metrics, HQ,
     expect(res.status()).toBe(200);
     const csv = await res.text();
     expect(csv.split('\n')[0]).toBe('metric,value,target,met,how_measured,scope,generated_at');
-    expect(csv.trim().split('\n')).toHaveLength(8);
+    expect(csv.trim().split('\n')).toHaveLength(11); // 7 KPIs + 3 adoption detail rows
     await axe(page);
   });
 

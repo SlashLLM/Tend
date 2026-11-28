@@ -7,12 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { saveReflection } from '@/app/actions/coach';
+import { VoiceInput } from '@/components/voice/voice-input';
 
 type Msg = { role: 'user' | 'assistant'; content: string; citations: { label: string }[] };
 
 const SUGGESTED = ['s1', 's2', 's3'] as const;
 
-export function CoachChat({ initialThread, initial, goalId, goalLabel }: { initialThread: string | null; initial: Msg[]; goalId: string | null; goalLabel: string | null }) {
+export function CoachChat({ initialThread, initial, goalId, goalLabel, voice = false }: { initialThread: string | null; initial: Msg[]; goalId: string | null; goalLabel: string | null; voice?: boolean }) {
   const t = useTranslations('coach');
   const tc = useTranslations('common');
   const locale = useLocale();
@@ -81,6 +82,7 @@ export function CoachChat({ initialThread, initial, goalId, goalLabel }: { initi
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(text); } }} />
         <Button type="submit" size="icon" className="size-12 shrink-0" disabled={busy || !text.trim()} aria-label={tc('send')}><Send aria-hidden /></Button>
       </form>
+      {voice && <VoiceInput maxSeconds={60} disabled={busy} onText={(said) => setText((cur) => (cur.trim() ? `${cur.trim()} ${said}` : said))} />}
     </div>
   );
 }

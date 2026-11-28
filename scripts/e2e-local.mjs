@@ -21,12 +21,15 @@ const env = {
   DEMO_MODE: '1',
   ALLOW_REMOTE_SEED: '', // never
   // Let offline emulation and routing apply to the service worker's own requests (e2e/08-offline).
-  PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS: '1',
+  PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS: process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS ?? '1',
   E2E_REMOTE: '',
 };
 if (process.env.E2E_LIVE_AI !== '1') {
   env.AI_FORCE_OFFLINE = '1';
-  env.OPENAI_API_KEY = '';
+  env.GOOGLE_VERTEX_PROJECT = ''; // no Vertex AI: the deterministic offline pipeline
+  env.GOOGLE_APPLICATION_CREDENTIALS = '';
+  env.GOOGLE_CLIENT_EMAIL = '';
+  env.GOOGLE_PRIVATE_KEY = '';
 }
 
 for (const k of ['NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_DB_URL']) {

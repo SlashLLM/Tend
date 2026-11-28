@@ -73,12 +73,21 @@ export async function loadLnaState(supabase: SupabaseClient, educatorId: string)
   };
 }
 
-/** Observed levels over time for one indicator (only what this user may see under RLS). */
+/**
+ * Observed levels over time for one indicator (only what this user may see under RLS). Matched by the
+ * indicator's CODE, so history carries over when a new framework version is activated (PRD M8: records
+ * keep the version they were made with; plans move to the new one).
+ */
 export async function loadTrajectory(supabase: SupabaseClient, educatorId: string, indicatorId: string) {
+  const { data: ind } = await supabase.from('indicator').select('code, framework_version:framework_version_id(framework_id)').eq('id', indicatorId).maybeSingle();
+  const code = ind?.code;
+  const frameworkId = (ind?.framework_version as unknown as { framework_id: string } | null)?.framework_id;
+  if (!code || !frameworkId) return [];
   const { data } = await supabase
     .from('tag')
-    .select('level, valence, observation:observation_id!inner(id, scheduled_at, educator_id, status), evidence:evidence_unit_id(text, start_ms)')
-    .eq('indicator_id', indicatorId)
+    .select('level, valence, indicator:indicator_id!inner(code, framework_version!inner(framework_id)), observation:observation_id!inner(id, scheduled_at, educator_id, status), evidence:evidence_unit_id(text, start_ms)')
+    .eq('indicator.code', code)
+    .eq('indicator.framework_version.framework_id', frameworkId)
     .eq('state', 'accepted')
     .eq('observation.educator_id', educatorId)
     .in('observation.status', ['shared', 'acknowledged', 'discussed']);
@@ -86,4 +95,27 @@ export async function loadTrajectory(supabase: SupabaseClient, educatorId: strin
     .map((r) => ({ at: r.observation.scheduled_at, level: r.level, valence: r.valence, observationId: r.observation.id, text: r.evidence?.text ?? '', ms: r.evidence?.start_ms ?? 0 }))
     .sort((a, b) => a.at.localeCompare(b.at));
   return rows;
+}
+
+/** Every version of the educator's plan (draft, active, superseded) for the history view. RLS: the educator and their centre leader. */
+export async function loadPlanHistory(supabase: SupabaseClient, educatorId: string, locale = 'en') {
+  const { data } = await supabase
+    .from('idp')
+    .select('id, lineage_id, version, status, created_at, educator_confirmed_at, leader_confirmed_at, leader:leader_confirmed_by(full_name), goals:idp_goal(position, current_level, target_level, indicator:indicator_id(code, name))')
+    .eq('educator_id', educatorId)
+    .order('created_at', { ascending: false })
+    .limit(40);
+  type Row = {
+    id: string; lineage_id: string; version: number; status: 'draft' | 'active' | 'superseded'; created_at: string; educator_confirmed_at: string | null; leader_confirmed_at: string | null;
+    leader: { full_name: string } | null;
+    goals: { position: number; current_level: number | null; target_level: number; indicator: { code: string; name: string } }[];
+  };
+  const rows = (data ?? []) as unknown as Row[];
+  // One plan's story: the newest lineage only (a fresh needs analysis can start a new plan at v1).
+  const lineage = rows[0]?.lineage_id;
+  return rows.filter((r) => r.lineage_id === lineage).sort((a, b) => b.version - a.version).map((r) => ({
+    id: r.id, version: r.version, status: r.status, created_at: r.created_at, educator_confirmed_at: r.educator_confirmed_at, leader_confirmed_at: r.leader_confirmed_at,
+    leader_name: r.leader?.full_name ?? null,
+    goals: [...r.goals].sort((a, b) => a.position - b.position).map((x) => ({ code: x.indicator.code, name: indicatorName(locale, x.indicator.code, x.indicator.name), current_level: x.current_level, target_level: x.target_level })),
+  }));
 }

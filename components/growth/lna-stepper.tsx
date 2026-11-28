@@ -2,36 +2,38 @@
 import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { areaName, scenarioOption, scenarioPrompt } from '@/lib/i18n/content';
-import { useMemo, useState, useTransition } from 'react';
-import { useRouter } from '@/i18n/navigation';
+import { useMemo, useState } from 'react';
+import { useNavigateAfterAction } from '@/lib/use-navigate-after-action';
 import { Button } from '@/components/ui/button';
 import { LevelStones } from '@/components/tend/level-stones';
 import { cn } from '@/lib/utils';
 import { completeLna, saveLnaAnswer } from '@/app/actions/lna';
 import { CONFIDENCE, SUBDOMAIN_NAMES, type Question } from '@/lib/lna/content';
 import type { Answers } from '@/lib/lna/score';
+import { firstOpenIndex, lnaFlow } from '@/lib/lna/flow';
+import { useBusy } from '@/lib/use-busy';
 
 type Props = { attemptId: string; questions: Question[]; initial: Answers; locale: string };
 
 export function LnaStepper({ attemptId, questions, initial, locale }: Props) {
-  const router = useRouter();
   const t = useTranslations('lna');
   const area = (code: string) => areaName(locale, code, SUBDOMAIN_NAMES[code] ?? code);
   const tc = useTranslations('common');
   const [answers, setAnswers] = useState<Answers>(initial);
-  const firstOpen = useMemo(() => {
-    const i = questions.findIndex((q) => (q.type === 'confidence' ? initial[q.id]?.confidence : initial[q.id]?.level) == null);
-    return i === -1 ? questions.length - 1 : i;
-  }, [questions, initial]);
+  // Adaptive order: areas where self-view and the first scenario agree skip their other scenarios (lib/lna/flow.ts).
+  const flow = useMemo(() => lnaFlow(questions, answers), [questions, answers]);
+  const firstOpen = useMemo(() => firstOpenIndex(lnaFlow(questions, initial), initial), [questions, initial]);
   const [index, setIndex] = useState(firstOpen);
-  const [saving, startSaving] = useTransition();
-  const [finishing, startFinishing] = useTransition();
+  const [saving, startSaving] = useBusy();
+  const [finishingAction, startFinishing] = useBusy();
+  const { go, going } = useNavigateAfterAction(finishingAction);
+  const finishing = finishingAction || going;
   const [error, setError] = useState<string | null>(null);
 
-  const q = questions[index];
+  const q = flow[Math.min(index, flow.length - 1)];
   const value = q.type === 'confidence' ? answers[q.id]?.confidence : answers[q.id]?.level;
-  const answered = questions.filter((x) => (x.type === 'confidence' ? answers[x.id]?.confidence : answers[x.id]?.level) != null).length;
-  const isLast = index === questions.length - 1;
+  const answered = flow.filter((x) => (x.type === 'confidence' ? answers[x.id]?.confidence : answers[x.id]?.level) != null).length;
+  const isLast = index >= flow.length - 1;
 
   function choose(v: number) {
     const answer = q.type === 'confidence' ? { confidence: v } : { level: v };
@@ -40,7 +42,10 @@ export function LnaStepper({ attemptId, questions, initial, locale }: Props) {
     startSaving(async () => {
       try {
         await saveLnaAnswer({ attemptId, questionId: q.id, answer });
-        if (!isLast) setIndex((i) => Math.min(i + 1, questions.length - 1));
+        // Move to the question after this one in the flow as it stands with the new answer.
+        const next = lnaFlow(questions, { ...answers, [q.id]: answer });
+        const at = next.findIndex((x) => x.id === q.id);
+        if (at < next.length - 1) setIndex(at + 1);
       } catch {
         setError(t('saveFailed'));
       }
@@ -51,7 +56,7 @@ export function LnaStepper({ attemptId, questions, initial, locale }: Props) {
     startFinishing(async () => {
       try {
         await completeLna(attemptId, locale);
-        router.push('/growth/snapshot');
+        go('/growth/snapshot');
       } catch (e) {
         console.error(e);
         setError(tc('error'));
@@ -64,13 +69,13 @@ export function LnaStepper({ attemptId, questions, initial, locale }: Props) {
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span className="tend-dateline">{area(q.subdomain)}</span>
         <span aria-live="polite" className="tabular-nums">
-          {index + 1} / {questions.length}
+          {index + 1} / {flow.length}
           {saving && <Loader2 aria-label={t('saving')} className="ml-2 inline size-3.5 animate-spin" />}
         </span>
       </div>
       {/* step dots, not a progress bar */}
       <ol aria-hidden className="flex flex-wrap gap-1">
-        {questions.map((x, i) => {
+        {flow.map((x, i) => {
           const done = (x.type === 'confidence' ? answers[x.id]?.confidence : answers[x.id]?.level) != null;
           return <li key={x.id} className={cn('size-1.5 rounded-full', i === index ? 'bg-primary' : done ? 'bg-primary/40' : 'bg-border')} />;
         })}
@@ -133,8 +138,8 @@ export function LnaStepper({ attemptId, questions, initial, locale }: Props) {
         <Button variant="ghost" className="min-h-11" disabled={index === 0} onClick={() => setIndex((i) => i - 1)}>
           <ArrowLeft aria-hidden /> {t('back')}
         </Button>
-        {isLast || answered === questions.length ? (
-          <Button className="min-h-11" disabled={answered < questions.length || finishing} onClick={finish}>
+        {isLast || answered === flow.length ? (
+          <Button className="min-h-11" disabled={answered < flow.length || finishing} onClick={finish}>
             {finishing ? <Loader2 className="animate-spin" aria-hidden /> : <Check aria-hidden />} {t('seeSnapshot')}
           </Button>
         ) : (
