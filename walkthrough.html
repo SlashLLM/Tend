@@ -3,356 +3,613 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tend — Demo Walkthrough</title>
+<title>Tend Client Demo Script</title>
 <style>
   :root{
-    --ink:#1b1f23; --sub:#5b6472; --bg:#faf9f6; --card:#ffffff;
-    --accent:#2f6f5e; --accent-soft:#e7f1ec; --line:#e7e3da;
-    --amber:#b8792b; --amber-soft:#faf0df;
+    --ink:#1b1f23; --sub:#5b6472; --bg:#faf9f6; --card:#ffffff; --soft:#f3f1ea;
+    --accent:#2f6f5e; --accent-ink:#22493e; --accent-soft:#e7f1ec; --line:#e7e3da;
+    --amber:#a96c1f; --amber-ink:#6b4a19; --amber-soft:#faf0df;
+    --rose:#a3473f; --rose-soft:#f8e8e5;
+    --dark:#1b1f23; --dark-2:#2f3b38; --on-dark:#f4f2ea; --on-dark-sub:#c9cfc9;
+    --code:#f0eee6;
     --radius:14px;
   }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ink:#ecebe6; --sub:#a5acb5; --bg:#141716; --card:#1c201f; --soft:#232826;
+      --accent:#7cc4a8; --accent-ink:#cfe9de; --accent-soft:#1f3029; --line:#2e3431;
+      --amber:#e0a95a; --amber-ink:#f1dcbc; --amber-soft:#33291b;
+      --rose:#e39a92; --rose-soft:#3a2624;
+      --dark:#0e1110; --dark-2:#1d2624; --code:#262b29;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#ecebe6; --sub:#a5acb5; --bg:#141716; --card:#1c201f; --soft:#232826;
+    --accent:#7cc4a8; --accent-ink:#cfe9de; --accent-soft:#1f3029; --line:#2e3431;
+    --amber:#e0a95a; --amber-ink:#f1dcbc; --amber-soft:#33291b;
+    --rose:#e39a92; --rose-soft:#3a2624;
+    --dark:#0e1110; --dark-2:#1d2624; --code:#262b29;
+  }
   *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
   body{
     margin:0; background:var(--bg); color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-    line-height:1.55;
+    line-height:1.55; -webkit-text-size-adjust:100%;
   }
-  .wrap{max-width:860px; margin:0 auto; padding:48px 24px 120px}
-  header.hero{
-    padding:40px 0 28px; border-bottom:2px solid var(--line); margin-bottom:36px;
-  }
-  .eyebrow{
-    text-transform:uppercase; letter-spacing:.12em; font-size:12px; font-weight:700;
-    color:var(--accent); margin-bottom:10px;
-  }
-  h1{font-size:clamp(28px,5vw,40px); margin:0 0 12px; letter-spacing:-0.01em}
-  .tagline{font-size:18px; color:var(--sub); max-width:60ch}
-  .meta-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:20px}
-  .pill{
-    background:var(--accent-soft); color:var(--accent); border-radius:999px;
-    padding:6px 14px; font-size:13px; font-weight:600;
-  }
+  .wrap{max-width:900px; margin:0 auto; padding:40px 16px 120px}
+  @media (min-width:700px){ .wrap{padding:48px 24px 120px} }
+  a{color:var(--accent)}
+  code{background:var(--code); padding:2px 6px; border-radius:5px; font-size:13px; word-break:break-word}
+  b{font-weight:650}
+
+  /* hero */
+  header.hero{padding:24px 0 26px; border-bottom:2px solid var(--line); margin-bottom:28px}
+  .eyebrow{text-transform:uppercase; letter-spacing:.12em; font-size:12px; font-weight:700; color:var(--accent); margin-bottom:10px}
+  h1{font-size:clamp(28px,5vw,42px); margin:0 0 12px; letter-spacing:-0.015em; line-height:1.15}
+  .tagline{font-size:18px; color:var(--sub); max-width:62ch; margin:0}
+  .meta-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+  .pill{background:var(--accent-soft); color:var(--accent); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:600}
   .pill.amber{background:var(--amber-soft); color:var(--amber)}
 
-  nav.toc{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:18px 22px; margin-bottom:40px;
+  /* controls */
+  .controls{
+    position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 4px; margin-bottom:26px;
+    border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center;
   }
-  nav.toc h3{margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--sub)}
-  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:30px}
-  nav.toc li{margin-bottom:6px; font-size:14.5px}
-  nav.toc a{color:var(--ink); text-decoration:none; border-bottom:1px solid transparent}
-  nav.toc a:hover{border-color:var(--accent); color:var(--accent)}
+  .seg{display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--card)}
+  .seg button{
+    font:inherit; font-size:13.5px; padding:8px 14px; border:0; background:transparent; color:var(--sub);
+    cursor:pointer; min-height:36px;
+  }
+  .seg button + button{border-left:1px solid var(--line)}
+  .seg button[aria-pressed="true"]{background:var(--accent); color:#fff; font-weight:600}
+  :root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0e1110}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0e1110} }
+  .ctl-label{font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--sub); font-weight:700; margin-right:6px}
+  .ctl{display:flex; align-items:center; flex-wrap:wrap; gap:6px}
 
-  section{margin-bottom:44px}
-  h2{
-    font-size:23px; margin:0 0 6px; display:flex; align-items:center; gap:10px;
-  }
-  .step-num{
-    display:inline-flex; align-items:center; justify-content:center;
-    width:30px; height:30px; border-radius:50%; background:var(--accent); color:#fff;
-    font-size:14px; font-weight:700; flex:none;
-  }
-  .section-sub{color:var(--sub); font-size:14.5px; margin:0 0 16px 40px}
+  /* generic blocks */
+  section{margin-bottom:44px; scroll-margin-top:70px}
+  h2{font-size:23px; margin:0 0 6px; display:flex; align-items:center; gap:10px; line-height:1.25}
+  h3{font-size:16px; margin:0 0 10px}
+  .section-sub{color:var(--sub); font-size:15px; margin:0 0 16px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px 20px; margin:0 0 14px}
+  @media (min-width:700px){ .card{padding:22px 24px} }
+  .label{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--sub); font-weight:700; margin:0 0 8px}
 
-  .card{
-    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
-    padding:22px 24px; margin:0 0 14px 40px;
+  .beliefs{display:grid; gap:12px; grid-template-columns:1fr}
+  @media (min-width:700px){ .beliefs{grid-template-columns:repeat(3,1fr)} }
+  .belief{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px}
+  .belief .n{font-size:28px; font-weight:800; color:var(--accent); line-height:1}
+  .belief h3{margin:8px 0 6px}
+  .belief p{margin:0; font-size:14.5px; color:var(--sub)}
+  .belief .crit{display:inline-block; margin-top:10px; font-size:12px; font-weight:700; color:var(--amber); background:var(--amber-soft); border-radius:6px; padding:2px 8px}
+
+  table{width:100%; border-collapse:collapse}
+  .tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  th, td{text-align:left; padding:9px 10px; font-size:14px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{color:var(--sub); font-weight:700; text-transform:uppercase; font-size:11px; letter-spacing:.06em}
+  tr:last-child td{border-bottom:none}
+
+  /* run of show */
+  .ros{list-style:none; margin:0; padding:0}
+  .ros li{display:grid; grid-template-columns:62px 1fr auto; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); align-items:baseline}
+  .ros li:last-child{border-bottom:0}
+  .ros .t{font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent); font-size:14px}
+  .ros .what{font-size:15px}
+  .ros .what small{display:block; color:var(--sub); font-size:13px}
+  .ros .who{font-size:12px; color:var(--sub); white-space:nowrap}
+  .ros a{color:var(--ink); text-decoration:none}
+  .ros a:hover{color:var(--accent)}
+
+  /* beats */
+  .beat{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden}
+  .beat-head{padding:20px 20px 6px}
+  @media (min-width:700px){ .beat-head{padding:22px 24px 6px} }
+  .beat-head h2{margin-bottom:4px}
+  .num{display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:var(--accent); color:#fff; font-size:14px; font-weight:700; flex:none}
+  :root[data-theme="dark"] .num{color:#0e1110}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .num{color:#0e1110} }
+  .beat-meta{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:13px; color:var(--sub); margin:6px 0 0 42px}
+  .beat-meta span b{color:var(--ink)}
+  .beat-body{padding:12px 20px 20px}
+  @media (min-width:700px){ .beat-body{padding:12px 24px 22px 66px} }
+
+  .pain{
+    background:var(--soft); border-radius:10px; padding:12px 14px; margin:0 0 16px; font-size:14.5px;
   }
-  .card + .card{margin-top:-2px}
-  .label{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--sub); font-weight:700; margin-bottom:8px}
+  .pain .label{margin-bottom:4px}
+  .pain q{font-style:italic}
+
+  .do-list{margin:0 0 4px; padding-left:20px}
+  .do-list li{margin-bottom:7px; font-size:15px}
   .say{
     font-size:17px; font-style:italic; color:var(--ink); border-left:3px solid var(--accent);
-    padding-left:14px; margin:0 0 14px;
+    padding:2px 0 2px 14px; margin:14px 0 0;
   }
-  .do-list{margin:0; padding-left:20px}
-  .do-list li{margin-bottom:6px; font-size:15px}
-  .why{
-    background:var(--accent-soft); border-radius:10px; padding:12px 16px; margin-top:14px;
-    font-size:14.5px; color:#22493e;
-  }
-  .why b{color:var(--accent)}
-  .watch{
-    background:var(--amber-soft); border-radius:10px; padding:12px 16px; margin-top:10px;
-    font-size:14.5px; color:#6b4a19;
-  }
-  .watch b{color:var(--amber)}
-  code{background:#f0eee6; padding:2px 6px; border-radius:5px; font-size:13.5px}
+  .say::before{content:"Say"; display:block; font-style:normal; font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:var(--accent); margin-bottom:4px}
+  .proof{background:var(--accent-soft); border-radius:10px; padding:12px 14px; margin-top:14px; font-size:14.5px; color:var(--accent-ink)}
+  .proof b{color:var(--accent)}
+  .fallback{background:var(--amber-soft); border-radius:10px; padding:12px 14px; margin-top:10px; font-size:14.5px; color:var(--amber-ink)}
+  .fallback b{color:var(--amber)}
+  .tag{display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; padding:2px 8px; border-radius:6px; vertical-align:middle; margin-left:4px}
+  .tag.core{background:var(--accent-soft); color:var(--accent)}
+  .tag.std{background:var(--amber-soft); color:var(--amber)}
+  .tag.deep{background:var(--rose-soft); color:var(--rose)}
+  .sub-beat{border-top:1px dashed var(--line); margin-top:16px; padding-top:14px}
 
-  .divider{
-    display:flex; align-items:center; gap:12px; margin:40px 0 40px 40px; color:var(--sub);
-    font-size:13px; text-transform:uppercase; letter-spacing:.08em;
-  }
+  .divider{display:flex; align-items:center; gap:12px; margin:40px 0; color:var(--sub); font-size:12.5px; text-transform:uppercase; letter-spacing:.08em; text-align:center}
   .divider::before, .divider::after{content:""; flex:1; height:1px; background:var(--line)}
 
-  .pareto{
-    background:linear-gradient(135deg,#1b1f23,#2f3b38); color:#f4f2ea; border-radius:var(--radius);
-    padding:28px 28px; margin-bottom:40px;
-  }
-  .pareto h2{color:#fff}
-  .pareto .section-sub{color:#c9cfc9}
-  .pareto-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:16px}
-  @media (max-width:640px){ .pareto-grid{grid-template-columns:1fr} .section-sub, .card{margin-left:0} .divider{margin-left:0} nav.toc ol{columns:1} }
-  .pareto-col h4{margin:0 0 8px; font-size:14px; letter-spacing:.04em; text-transform:uppercase}
-  .pareto-col.in h4{color:#8fd4b8}
-  .pareto-col.out h4{color:#e8a9a9}
-  .pareto-col ul{margin:0; padding-left:18px; font-size:14.5px; color:#e8e6dd}
-  .pareto-col li{margin-bottom:6px}
+  .dark-panel{background:linear-gradient(135deg,var(--dark),var(--dark-2)); color:var(--on-dark); border-radius:var(--radius); padding:24px 22px}
+  .dark-panel h2{color:#fff}
+  .dark-panel p{color:var(--on-dark-sub)}
+  .dark-panel .say{color:#fff; border-color:#8fd4b8}
+  .dark-panel .say::before{color:#8fd4b8}
 
-  .persona-table{width:100%; border-collapse:collapse; margin-left:40px; width:calc(100% - 40px)}
-  .persona-table th, .persona-table td{text-align:left; padding:9px 12px; font-size:14px; border-bottom:1px solid var(--line)}
-  .persona-table th{color:var(--sub); font-weight:600; text-transform:uppercase; font-size:11px; letter-spacing:.06em}
-  .persona-table tr:last-child td{border-bottom:none}
-  .tagbadge{display:inline-block; background:var(--accent-soft); color:var(--accent); border-radius:6px; padding:1px 8px; font-size:12px; font-weight:600}
+  .qa details{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:0; margin-bottom:10px}
+  .qa summary{cursor:pointer; padding:14px 16px; font-weight:600; font-size:15px; list-style:none; display:flex; justify-content:space-between; gap:10px}
+  .qa summary::-webkit-details-marker{display:none}
+  .qa summary::after{content:"+"; color:var(--accent); font-weight:700}
+  .qa details[open] summary::after{content:"–"}
+  .qa .ans{padding:0 16px 14px; font-size:14.5px}
+  .qa .ans p{margin:0 0 8px}
+  .honest{color:var(--rose); font-weight:700}
 
-  .closer{
-    background:var(--card); border:2px solid var(--accent); border-radius:var(--radius);
-    padding:26px 28px; margin-bottom:10px;
-  }
-  .closer h2{margin-bottom:12px}
-  .timeline{
-    display:flex; justify-content:space-between; margin:30px 0 8px 40px; position:relative;
-  }
-  .timeline::before{content:""; position:absolute; top:9px; left:0; right:0; height:2px; background:var(--line)}
-  .tstop{flex:1; text-align:center; position:relative; font-size:12.5px; color:var(--sub)}
-  .tstop .dot{width:18px; height:18px; border-radius:50%; background:var(--accent); margin:0 auto 6px; border:3px solid var(--bg); position:relative; z-index:1}
+  .check{list-style:none; padding:0; margin:0}
+  .check li{display:flex; gap:10px; padding:7px 0; font-size:15px; border-bottom:1px solid var(--line)}
+  .check li:last-child{border-bottom:0}
+  .check input{margin-top:5px; width:18px; height:18px; accent-color:var(--accent); flex:none}
+
   footer{text-align:center; color:var(--sub); font-size:13px; margin-top:60px}
-  .print-hide{}
-  @media print{ .print-hide{display:none} body{background:#fff} }
+
+  /* cut + cue modes */
+  body[data-cut="core"] [data-cut="std"], body[data-cut="core"] [data-cut="deep"],
+  body[data-cut="std"] [data-cut="deep"]{display:none !important}
+  body.cue .cue-hide{display:none !important}
+  body.cue .say{font-size:20px}
+  body.cue .beat-body{padding-top:4px}
+
+  @media print{
+    .controls{display:none}
+    body{background:#fff}
+    .beat, .card{break-inside:avoid}
+  }
 </style>
 </head>
-<body>
+<body data-cut="std">
 <div class="wrap">
 
   <header class="hero">
-    <div class="eyebrow">Demo Walkthrough · Internal Use</div>
-    <h1>Tend — Educator Growth Studio</h1>
-    <p class="tagline">One classroom observation, followed end-to-end: from a teacher's own request for feedback, to a live-coached moment, to same-day growth and a leadership view across the centre. A single continuous story, not a feature tour.</p>
+    <div class="eyebrow">Client demo script · ECDA Innovation Sandbox Call 30 · Agape Little Uni</div>
+    <h1>Tend — one observation, followed all the way to impact</h1>
+    <p class="tagline">This script is built around what the panel is scoring, not around Tend's menu. Every beat answers a pain the challenge brief names, in the brief's own words, and ends on a proof point the panel can write down.</p>
     <div class="meta-row">
-      <span class="pill">⏱ ~6 minutes</span>
-      <span class="pill">4 personas, 1 thread</span>
-      <span class="pill amber">80/20 cut — 7 moments, ~8 screens</span>
+      <span class="pill">Short cut ≈ 7 min</span>
+      <span class="pill">Standard ≈ 15 min</span>
+      <span class="pill">Full ≈ 22 min</span>
+      <span class="pill amber">Synthetic data only</span>
     </div>
   </header>
 
-  <nav class="toc print-hide">
-    <h3>On this page</h3>
-    <ol>
-      <li><a href="#pareto">The 80/20 cut</a></li>
-      <li><a href="#personas">Who's in the story</a></li>
-      <li><a href="#setup">Before you start</a></li>
-      <li><a href="#act1">Act 1 — Ravi asks to be observed</a></li>
-      <li><a href="#act2">Act 2 — Aisha chooses her focus</a></li>
-      <li><a href="#act3">Act 3 — Sandra observes</a></li>
-      <li><a href="#act4">Act 4 — same-day feedback</a></li>
-      <li><a href="#act5">Act 5 — Aisha grows</a></li>
-      <li><a href="#act6">Act 6 — the debrief</a></li>
-      <li><a href="#act7">Act 7 — zoom out to HQ</a></li>
-      <li><a href="#closer">The line to close on</a></li>
-    </ol>
-  </nav>
-
-  <div class="pareto" id="pareto">
-    <h2>Why this path, and nothing else</h2>
-    <p class="section-sub">Tend has ~20 screens across 4 roles. These seven moments carry the entire value story — everything else is depth for people who ask follow-up questions.</p>
-    <div class="pareto-grid">
-      <div class="pareto-col in">
-        <h4>✓ Show (the vital few)</h4>
-        <ul>
-          <li>Educator <b>asks</b> to be observed, and chooses her own focus (agency, not surveillance)</li>
-          <li>Leader <b>still decides</b> when, or declines, so who gets observed stays fair</li>
-          <li>Leader observes live, with AI drafting from evidence — <b>same day</b>, not weeks later</li>
-          <li><b>Tone Guard</b> catching a harsh word in real time (trust, not just AI)</li>
-          <li>Evidence-linked feedback the teacher can <b>act on</b>, not just read</li>
-          <li>Leader's <b>Insights</b> rolling individual moments into a centre-wide pattern</li>
-        </ul>
+  <div class="controls" role="toolbar" aria-label="Script view">
+    <div class="ctl">
+      <span class="ctl-label">Length</span>
+      <div class="seg" id="cutSeg">
+        <button type="button" data-v="core" aria-pressed="false">7 min</button>
+        <button type="button" data-v="std" aria-pressed="true">15 min</button>
+        <button type="button" data-v="deep" aria-pressed="false">22 min</button>
       </div>
-      <div class="pareto-col out">
-        <h4>✗ Skip (the trivial many)</h4>
-        <ul>
-          <li>Admin: account creation, password resets, framework upload</li>
-          <li>Full Metrics/CSV export, Registry, Programmes browsing</li>
-          <li>Settings, locale switching, accessibility toggles</li>
-          <li>Every one of the 46 QTT indicators — reference just one</li>
-          <li>Offline-vs-Luna pipeline internals, AI run logging</li>
-        </ul>
+    </div>
+    <div class="ctl">
+      <span class="ctl-label">View</span>
+      <div class="seg" id="viewSeg">
+        <button type="button" data-v="full" aria-pressed="true">Full script</button>
+        <button type="button" data-v="cue" aria-pressed="false">Cue cards</button>
       </div>
     </div>
   </div>
 
-  <section id="personas">
-    <h2><span class="step-num">★</span> Who's in the story</h2>
-    <p class="section-sub">Four of the seven demo personas carry the whole arc. Switch between them with the persona switcher on the sign-in page (DEMO_MODE).</p>
-    <table class="persona-table">
-      <tr><th>Persona</th><th>Role</th><th>Why they're in this demo</th></tr>
-      <tr><td><b>Ravi Kumar</b></td><td>N2 Teacher, first year</td><td>Asks to be observed (Act 1), so the educator starts the loop</td></tr>
-      <tr><td><b>Aisha binte Rahman</b></td><td>K1 Preschool Teacher</td><td>The educator whose story time gets observed: picks her focus, then grows from the feedback</td></tr>
-      <tr><td><b>Sandra Tan</b></td><td>Centre Leader, Punggol</td><td>The observer/coach — runs the observation, reviews, debriefs</td></tr>
-      <tr><td><b>Daniel Koh</b></td><td>HQ L&D</td><td>The bird's-eye view — patterns across many Sandras and Aishas</td></tr>
-    </table>
+  <!-- ───────────── STRATEGY ───────────── -->
+  <section id="strategy" class="cue-hide">
+    <h2>The new angle: demo the brief, not the product</h2>
+    <p class="section-sub">The panel has the challenge brief open in front of them. They will tick boxes as you go. Make that easy: name the pain, show it solved on screen, name the metric. The audience is the ECDA evaluators, Agape leadership and Agape's curriculum team, and they will not all care about the same thing.</p>
+
+    <div class="beliefs">
+      <div class="belief">
+        <div class="n">1</div>
+        <h3>"This is the problem we wrote."</h3>
+        <p>Sandra and Aisha are the brief's own use-case names. Use the brief's language on stage: <i>bandwidth</i>, <i>evaluative, not developmental</i>, <i>spray-and-pray training</i>, <i>blind spots</i>.</p>
+        <span class="crit">Relevance · 15%</span>
+      </div>
+      <div class="belief">
+        <div class="n">2</div>
+        <h3>"It already works."</h3>
+        <p>Everything is live, clicked by hand, end to end, with real role-based access. You stay in the app the whole time, and a person reviews every AI output on screen.</p>
+        <span class="crit">Innovation & Maturity · 30%</span>
+      </div>
+      <div class="belief">
+        <div class="n">3</div>
+        <h3>"We can measure it and grow it."</h3>
+        <p>Every brief KPI is measured inside the app. Multi-centre, frameworks stored as data, a SkillsFuture course feed and multilingual UI show it can go beyond three pilot centres.</p>
+        <span class="crit">Measurability & Scalability · 40%</span>
+      </div>
+    </div>
   </section>
 
-  <section id="setup">
-    <h2><span class="step-num">0</span> Before you start</h2>
-    <p class="section-sub">Two minutes of setup now saves every awkward pause later.</p>
+  <section id="cast" class="cue-hide">
+    <h2>Cast</h2>
+    <p class="section-sub">Switch personas from the <b>"Demo: sign in as"</b> list on <code>/login</code> (needs <code>DEMO_MODE=1</code>). All accounts are synthetic <code>@demo.tend.sg</code>.</p>
+    <div class="card tbl-wrap">
+      <table>
+        <tr><th>Persona</th><th>Role</th><th>Job in the story</th></tr>
+        <tr><td><b>Sandra Tan</b></td><td>Centre Leader, Punggol (15 educators)</td><td>The brief's leader with no bandwidth. Observes, reviews, debriefs, sees the centre.</td></tr>
+        <tr><td><b>Aisha binte Rahman</b></td><td>K1 Preschool Teacher</td><td>The brief's educator. Picks her focus, reflects, grows. Her 3.3.4 was last seen at Level 1.</td></tr>
+        <tr data-cut="std"><td><b>Lee Mei Ling</b></td><td>N1 Educator, 22 years, 中文, 130% text</td><td>Proves "varying digital confidence". Has no plan yet, so her needs analysis is fresh.</td></tr>
+        <tr data-cut="std"><td><b>Ravi Kumar</b></td><td>N2 Teacher, first year</td><td>Asks to be observed. The educator starts the loop.</td></tr>
+        <tr data-cut="std"><td><b>Farah Ismail</b></td><td>K2 Lead Teacher</td><td>Seen at Level 3 on 3.3.4, opted in to Peer Match. Aisha's in-house mentor.</td></tr>
+        <tr data-cut="deep"><td><b>Daniel Koh</b></td><td>HQ Learning & Development</td><td>Network view, course catalogue, framework registry. The scale story.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="ros">
+    <h2>Run of show</h2>
+    <p class="section-sub cue-hide">Times are cumulative for the selected length. Use the length switch above to change it. Beats tagged <span class="tag core">core</span> are in every version.</p>
     <div class="card">
-      <ul class="do-list">
-        <li>Run locally: <code>pnpm db:start && pnpm db:reset && pnpm dev</code> → <code>http://localhost:3000</code>. On a hosted Supabase project instead of Docker, apply the latest migrations with <code>ALLOW_REMOTE_SEED=1 pnpm db:remote migrate</code> (Act 1 needs migration <code>0005_observation_requests</code>).</li>
-        <li>Confirm <code>DEMO_MODE=1</code> in <code>.env.local</code> so the persona switcher appears on sign-in. With <code>DEMO_MODE=0</code> the login page only shows the email and password form.</li>
-        <li><b>Start from a clean demo world.</b> Running the story changes the data: Ravi can ask only once (the request is then fulfilled), and Aisha's observation moves on after Act 3. Reset before each demo (<code>pnpm db:reset</code>, or <code>pnpm db:remote reset</code> on a hosted test project, which wipes it).</li>
-        <li>No <code>OPENAI_API_KEY</code>? That's fine — offline mode still shows drafting, tagging, Tone Guard and coaching live. Drafts are just labelled "Drafted offline." Don't apologize for this on stage — say it's "Singapore-data-residency-safe mode" if asked.</li>
-        <li>Pre-open two browser windows side by side if presenting solo: one for Sandra, one for Aisha — makes the "same day, two people" beat land without fumbling logins.</li>
+      <ol class="ros">
+        <li><span class="t">0:00</span><a href="#open" class="what">Open: Sandra's reality, in the brief's words<small>No clicks. 45 seconds.</small></a><span class="who">You</span></li>
+        <li data-cut="std"><span class="t">0:45</span><a href="#b1" class="what">1 · Growth starts with the educator<small>Needs analysis in 中文 at 130% text, then Aisha's confirmed plan</small></a><span class="who">Mei Ling, Aisha</span></li>
+        <li><span class="t">~2:30</span><a href="#b2" class="what">2 · The educator owns the observation<small>Ravi asks to be observed · Aisha chooses her focus</small></a><span class="who">Ravi, Aisha</span></li>
+        <li><span class="t">~4:00</span><a href="#b3" class="what">3 · Capture without a clipboard<small>Pre-brief, dictation, ★ moment, end</small></a><span class="who">Sandra</span></li>
+        <li><span class="t">~5:30</span><a href="#b4" class="what">4 · AI drafts, the leader decides<small>The highest-impact 90 seconds of the demo</small></a><span class="who">Sandra</span></li>
+        <li><span class="t">~7:30</span><a href="#b5" class="what">5 · Same day: Aisha reflects, reads, tries<small>Reflect first, Try tomorrow, Peer Match, Learn, Coach</small></a><span class="who">Aisha</span></li>
+        <li data-cut="std"><span class="t">~10:30</span><a href="#b6" class="what">6 · The loop closes into the plan<small>Debrief agenda, action into the plan, Educator 360</small></a><span class="who">Sandra</span></li>
+        <li><span class="t">~12:30</span><a href="#b7" class="what">7 · One teacher becomes a centre picture<small>Insights (gap, blind spot, learning group) · Sandbox Metrics</small></a><span class="who">Sandra</span></li>
+        <li data-cut="deep"><span class="t">~15:00</span><a href="#b8" class="what">8 · Beyond three centres<small>Network, Programmes (SkillsFuture), Framework Registry</small></a><span class="who">Daniel</span></li>
+        <li><span class="t">end</span><a href="#close" class="what">Close and hand to Q&A</a><span class="who">You</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="divider">The demo</div>
+
+  <!-- ───────────── OPEN ───────────── -->
+  <section id="open">
+    <div class="dark-panel">
+      <h2>Open: start with their problem, not your logo <span class="tag core">core</span></h2>
+      <p class="cue-hide">No screen yet, or Sandra's <b>Today</b> page in the background. 45 seconds. The goal is to get the panel nodding before you click anything.</p>
+      <p class="say">"In your brief, Sandra runs a centre of 15 educators. She tries to observe each of them twice a term, scribbles notes while watching, then spends an evening turning them into a report, mapping it to QTT by memory. By the time Aisha hears the feedback, it feels like an appraisal, not coaching. And nobody can see the centre-wide picture.<br><br>We're going to follow <b>one</b> observation, from the moment a teacher asks for it to the moment it shows up as a pattern for HQ. Everything you'll see is live, on synthetic data, and every AI output you'll see is reviewed by a person before a teacher reads it."</p>
+    </div>
+  </section>
+
+  <!-- ───────────── BEAT 1 ───────────── -->
+  <section id="b1" data-cut="std">
+    <div class="beat">
+      <div class="beat-head">
+        <h2><span class="num">1</span> Growth starts with the educator <span class="tag std">15 min</span></h2>
+        <div class="beat-meta"><span>Persona: <b>Lee Mei Ling</b>, then <b>Aisha</b></span><span>URL: <code>/growth</code> → <code>/growth/needs-analysis</code></span><span>≈ 1:45</span></div>
+      </div>
+      <div class="beat-body">
+        <div class="pain cue-hide"><div class="label">Brief pain</div><q>Enable educators to assess their unique strengths and development needs through a Learning Needs Analysis… Centre Leaders/educators of varying digital confidence must be able to use the solution with minimal training.</q></div>
+        <ol class="do-list cue-hide">
+          <li>Sign in as <b>Lee Mei Ling</b>. The interface is already in 中文 and text is at 130%. Pause here and let the panel see it.</li>
+          <li>Open <b>My Growth</b>. The empty state says "Start with your needs analysis" (about 12–15 minutes, saves as you go). Click <b>Start my needs analysis</b>.</li>
+          <li>Answer <b>two</b> questions: one classroom scenario ("What would you do?", three options) and one confidence rating. Point at "There are no right or wrong answers. This shapes your plan, not an appraisal."</li>
+          <li>Stop there. Say it saves as you go. Sign out and sign in as <b>Aisha</b>, open <b>My Growth</b> → <b>Growth Snapshot</b>: strengths, growth areas, suggested goals, and the question <b>"Does this reflect your growth areas?"</b></li>
+          <li>Back on <b>My Growth</b>, point at her plan: goal <b>3.3.4 Extending Thinking Through Questioning</b>, "Now Level 1 → Aim for Level 2", and "Version 1 · confirmed by you and your Centre Leader".</li>
+        </ol>
+        <p class="say">"Mdm Lee has taught for 22 years and prefers Chinese and bigger text. She starts without any training. The questions are real classroom situations. Her answers become a Growth Snapshot, and that one-tap 'does this reflect you?' is how we measure your 85% target. The plan is then agreed by both teacher and leader. Notice: levels are steps, never scores."</p>
+        <div class="proof cue-hide"><b>Proof points:</b> LNA mapped to QTT and the Skills Framework · IDP co-confirmed and versioned · KPI "≥ 85% agree the LNA reflects growth areas" is captured in-app · 中文 / Bahasa Melayu and 130% text.</div>
+        <div class="fallback cue-hide"><b>Don't</b> try to finish the whole needs analysis live. It is about 20 questions. Two is enough to make the point.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── BEAT 2 ───────────── -->
+  <section id="b2">
+    <div class="beat">
+      <div class="beat-head">
+        <h2><span class="num">2</span> The educator owns the observation <span class="tag core">core</span></h2>
+        <div class="beat-meta"><span>Persona: <b>Ravi</b> → <b>Sandra</b>, then <b>Aisha</b></span><span>URL: <code>/home</code> · <code>/today</code> · <code>/focus/[id]</code></span><span>≈ 1:30</span></div>
+      </div>
+      <div class="beat-body">
+        <div class="pain cue-hide"><div class="label">Brief pain</div><q>Observations perceived as evaluative, rather than developmental… educators become anxious or defensive.</q> And: <q>enable educators greater ownership of their growth.</q></div>
+
+        <div data-cut="std">
+          <div class="label cue-hide">2a · Ravi asks <span class="tag std">15 min</span></div>
+          <ol class="do-list cue-hide">
+            <li>Sign in as <b>Ravi Kumar</b>. Top card: <b>"Ask your leader to observe you"</b>. Type a note such as <i>Story time on Thursday, trying open questions</i> and click <b>Request an observation</b>.</li>
+            <li>Sign in as <b>Sandra</b>. On <b>Today</b>, the first row in "Needs you" is <b>"Ravi Kumar · Asked to be observed"</b> with <b>Pick a time</b>. Click it to show the schedule form with Ravi's note on it. Point at <b>Decline request</b>, then pick a time and click <b>Schedule</b>.</li>
+          </ol>
+        </div>
+
+        <div class="sub-beat-inner">
+          <div class="label cue-hide" style="margin-top:12px">2b · Aisha chooses her focus</div>
+          <ol class="do-list cue-hide">
+            <li>Sign in as <b>Aisha</b>. On Home, the <b>Coming up</b> card shows the story time Sandra scheduled. Click <b>Choose what I'd like feedback on</b>.</li>
+            <li>On <code>/focus/[id]</code>, pick <b>3.3.4</b> (her plan's first goal) and save. Back on Home, the button now reads <b>"Change my focus"</b>.</li>
+          </ol>
+        </div>
+        <p class="say">"Your brief describes a pre-observation chat. We made it a tap. A first-year teacher can ask to be observed, Sandra still decides when, so who gets observed stays fair. And Aisha chooses what the feedback is about, straight from her own plan. That's what makes it development rather than inspection."</p>
+        <div class="proof cue-hide"><b>Proof points:</b> educator-initiated requests · educator-chosen focus linked to the IDP · leader keeps control of the calendar.</div>
+        <div class="fallback cue-hide"><b>If the "Ask your leader" card is missing:</b> Ravi already has a request or something scheduled. The demo data wasn't reset. Skip 2a and go straight to Aisha.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── BEAT 3 ───────────── -->
+  <section id="b3">
+    <div class="beat">
+      <div class="beat-head">
+        <h2><span class="num">3</span> Capture without a clipboard <span class="tag core">core</span></h2>
+        <div class="beat-meta"><span>Persona: <b>Sandra</b> (on a tablet or phone if you can)</span><span>URL: <code>/observe</code> → <code>/observe/[id]</code></span><span>≈ 1:30</span></div>
+      </div>
+      <div class="beat-body">
+        <div class="pain cue-hide"><div class="label">Brief pain</div><q>Writing comprehensive notes while simultaneously observing live classroom practice also makes it difficult to capture all points.</q> Required: <q>speech-to-text, typed notes, photos, videos captured on mobile devices/tablets.</q></div>
+        <ol class="do-list cue-hide">
+          <li>As <b>Sandra</b>, click <b>Observe</b>, then the card <b>"Aisha binte Rahman · K1 story time"</b>.</li>
+          <li>Point at the <b>Pre-brief</b> card: Aisha's chosen indicator tagged "Chosen focus", plus a "Look for" list. "Sandra walks in knowing exactly what to watch for."</li>
+          <li>Click the big <b>Start observation</b> button, then <b>Play demo dictation (synthetic)</b>. The live transcript fills in.</li>
+          <li>While it plays, tap the amber <b>★ Mark a moment</b> button once. A bold "★ Moment" line appears.</li>
+          <li data-cut="std">Optional: <b>Add photo</b>. Faces are blurred on the device before upload ("Photo added · 2 faces blurred"). Mention notes can be typed any time, and capture keeps working offline ("Offline — saving on this device").</li>
+          <li>Click <b>End observation</b>. It shows "Saving and drafting…" and opens the Review screen.</li>
+        </ol>
+        <p class="say">"Sandra's eyes stay on the classroom. She dictates quietly, taps a star when something matters, and faces are blurred on the device before anything leaves it. When she ends, Tend has already started drafting."</p>
+        <div class="proof cue-hide"><b>Proof points:</b> speech, notes, photos, moments, sorted to the right educator automatically · works on a phone or tablet, in a browser, no install · offline-tolerant capture · privacy at capture (face blur).</div>
+        <div class="fallback cue-hide"><b>If asked about live audio:</b> live transcription runs when the AI key is set. The demo uses scripted dictation so the room noise doesn't matter. Same pipeline either way. One sentence, then move on.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── BEAT 4 ───────────── -->
+  <section id="b4">
+    <div class="beat" style="border:2px solid var(--accent)">
+      <div class="beat-head">
+        <h2><span class="num">4</span> AI drafts, the leader decides <span class="tag core">core</span></h2>
+        <div class="beat-meta"><span>Persona: <b>Sandra</b></span><span>URL: <code>/reviews/[id]</code> (opens automatically)</span><span>≈ 2:00 · slow down here</span></div>
+      </div>
+      <div class="beat-body">
+        <div class="pain cue-hide"><div class="label">Brief pain</div><q>Observations are automatically tagged to the relevant QTT indicators… a developmental narrative is synthesized… for the Centre Leader's review and approval.</q> And the non-negotiable: <q>Human in the loop.</q></div>
+        <ol class="do-list cue-hide">
+          <li><b>Evidence</b> on the side: the transcript with child names redacted. Click a timestamp chip to jump to that moment.</li>
+          <li><b>Tags</b>: QTT indicators suggested by the AI, each with a level. Accept one so the panel sees the leader owns the tagging.</li>
+          <li><b>Growth notes</b>: Glows (up to 3), Grows (up to 2), one Next step. Each sentence shows <b>"(cites 02:14)"</b>, so it is tied to a real moment. Point at <b>Links to goal</b>: the Next step is attached to Aisha's 3.3.4 goal.</li>
+          <li>Point at <b>Coaching cards</b> ("Try tomorrow: …") and <b>Peer Match</b> ("Farah Ismail (strong at 3.3.4)"). These go to Aisha with the notes.</li>
+          <li><b>The trust moment.</b> Click into a Grow sentence and type <code>failed</code>. Tone Guard fires as you type: <b>"Tone Guard: 'failed' can feel judgemental."</b> Click <b>Use: "…"</b> to accept the gentler wording.</li>
+          <li>Point at the button <b>Approve & share with Aisha</b>: it stays disabled while any sentence needs gentler wording or evidence. Read the line above it aloud: <i>"Nothing reaches Aisha until you approve. It will be labelled 'Drafted with AI · reviewed by Sandra Tan'."</i></li>
+          <li>Click <b>Approve & share with Aisha</b>.</li>
+        </ol>
+        <p class="say">"This is Sandra's evening of paperwork, done in two minutes. Every sentence points back to the exact moment it came from, so the AI can't make things up. Child names never appear. And watch: if Sandra, on a tired day, writes something harsh… Tone Guard catches it while she types. Nothing goes to Aisha until Sandra approves, and it says so on the label. Professional judgement stays with the leader, exactly as your brief requires."</p>
+        <div class="proof cue-hide"><b>Proof points:</b> human-in-the-loop approval gate (enforced in the database, not just the UI) · evidence citations required · child-name redaction · automatic QTT tagging with leader acceptance · coaching and peer suggestions generated from the same evidence. This is where the "70% tagging accuracy" and "70% interpretation acceptance" KPIs are measured.</div>
+        <div class="fallback cue-hide"><b>If the draft says "Drafted offline":</b> that's the rule-based mode with no AI key. Everything above still works. Say: "This is the offline mode. No data leaves the system to draft this. With the model connected, drafts get richer, and the review step is identical."</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">Same day — the half every observation tool skips</div>
+
+  <!-- ───────────── BEAT 5 ───────────── -->
+  <section id="b5">
+    <div class="beat">
+      <div class="beat-head">
+        <h2><span class="num">5</span> Aisha reflects, reads, and tries <span class="tag core">core</span></h2>
+        <div class="beat-meta"><span>Persona: <b>Aisha</b> (ideally on a phone)</span><span>URL: <code>/home</code> → <code>/feedback/[id]</code> → <code>/learn</code> → <code>/coach</code></span><span>≈ 3:00</span></div>
+      </div>
+      <div class="beat-body">
+        <div class="pain cue-hide"><div class="label">Brief pain</div><q>The conversation being a one-way sharing of feedback, without sufficient opportunity for dialogue or reflection.</q> And: <q>replacing "spray-and-pray" training with targeted courses and pathways.</q></div>
+        <ol class="do-list cue-hide">
+          <li>Sign in as <b>Aisha</b>. Home shows <b>"New growth notes · K1 story time"</b>, "From Sandra Tan. Take a moment to reflect first." Click it.</li>
+          <li>The gate: <b>"Before you read them: how do you think it went?"</b> Type a sentence, click <b>Save reflection and read my notes</b>.</li>
+          <li>Notes unlock: Glows, then each Grow with <b>I agree</b> / <b>Add context</b>. Click <b>I agree</b> on one, then 👍 under "Were these notes helpful?".</li>
+          <li>Open the <b>Try tomorrow</b> coaching card ("Why it matters", "Say it like this", "Adapt by age") and click <b>Tried it</b>.</li>
+        </ol>
+        <div data-cut="std" class="cue-hide">
+          <ol class="do-list" start="5">
+            <li>On the same page, <b>Learn from a colleague</b>: "Watch <b>Farah Ismail</b> for 15 minutes — strong at 3.3.4. Free and targeted." Click <b>See your learning pathway →</b>.</li>
+            <li>On <b>Learn</b>, point at the ranking: a colleague first, then in-house, micro-learning, then courses, each tied to a goal and a Skills Framework skill. Click <b>Add to my plan</b> on one ("waiting for your leader to endorse").</li>
+            <li>Open <b>Coach</b>. Tap the suggestion <b>"My K1s go quiet when I ask open questions"</b>. Point at the banner: "Your Centre Leader can see themes from your chats — never your private reflections."</li>
+          </ol>
+        </div>
+        <p class="say">"Aisha gets this the same day, months before her next appraisal. And look at the order: Aisha says how she thinks it went <i>before</i> she reads a word of feedback. She can agree, or push back with context, so it's a conversation. Then one concrete thing to try tomorrow. <span data-cut="std">Instead of a generic course, her first recommendation is Farah, two rooms away, who was seen doing exactly this well. And when she's stuck at 9pm, Coach answers from her own plan and notes.</span>"</p>
+        <div class="proof cue-hide"><b>Proof points:</b> reflect-first (enforced in the database) · two-way feedback · micro-coaching with one-tap "Tried it", which is how the "70% apply strategies" KPI is measured <span data-cut="std">· targeted pathways: peer → in-house → micro → WSQ/SkillsFuture courses, mapped to QTT and the Skills Framework · chatbot coaching with leader-visible themes, as the brief asks, while private reflections stay private</span>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── BEAT 6 ───────────── -->
+  <section id="b6" data-cut="std">
+    <div class="beat">
+      <div class="beat-head">
+        <h2><span class="num">6</span> The loop closes into the plan <span class="tag std">15 min</span></h2>
+        <div class="beat-meta"><span>Persona: <b>Sandra</b></span><span>URL: <code>/reviews</code> → <code>/reviews/[id]</code> → <code>/educators/[id]</code></span><span>≈ 2:00</span></div>
+      </div>
+      <div class="beat-body">
+        <div class="pain cue-hide"><div class="label">Brief pain</div><q>Reliance on episodic memory, coupled with fragmented data points across time, make it challenging to build an intentional and cumulative picture of an educator's development.</q> Required: <q>The IDP should remain dynamic and evolving… as the solution ingests observation evidence.</q></div>
+        <ol class="do-list cue-hide">
+          <li>As <b>Sandra</b>, open <b>Reviews</b>. Aisha's observation is under <b>"Ready to debrief"</b>. Open it.</li>
+          <li>The <b>Debrief</b> panel: an agenda built from Aisha's own words: "Celebrate…", "You said: '…' — what made you notice that?", "Agree one step…". Click <b>Start 15-minute debrief</b>.</li>
+          <li>Type an <b>Agreed action</b>, pick the goal, click <b>Complete debrief</b>: "Debrief complete — action added to the plan".</li>
+          <li>Open <b>Educators</b> → <b>Aisha</b> (Educator 360). Point at: <b>Suggested plan updates</b> (for example "Seen at Level 2. Raise the aim from Level 2 to Level 3?" with Accept / Decline), active goals with trajectories, the observation timeline, and <b>Coach themes</b> for the week.</li>
+        </ol>
+        <p class="say">"Sandra doesn't walk into the debrief cold. The agenda comes from what Aisha reflected, so they talk about her questions, not a report. The agreed step lands straight in her plan. And over time Tend suggests plan updates from the evidence, but Sandra accepts or declines every one. That's the living IDP in your brief, with the leader still deciding."</p>
+        <div class="proof cue-hide"><b>Proof points:</b> debrief agenda from the educator's reflection · actions written into the IDP · evidence-driven IDP suggestions, leader-approved · cumulative Educator 360 with timeline · coach themes for the leader, as the brief requests.</div>
+        <div class="fallback cue-hide"><b>If "Ready to debrief" is empty:</b> Aisha hasn't acknowledged the notes. Go back to her feedback page and click <b>I agree</b> on a Grow.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── BEAT 7 ───────────── -->
+  <section id="b7">
+    <div class="beat">
+      <div class="beat-head">
+        <h2><span class="num">7</span> One teacher becomes a centre picture <span class="tag core">core</span></h2>
+        <div class="beat-meta"><span>Persona: <b>Sandra</b></span><span>URL: <code>/insights</code> → <code>/metrics</code></span><span>≈ 2:30</span></div>
+      </div>
+      <div class="beat-body">
+        <div class="pain cue-hide"><div class="label">Brief pain</div><q>Centre-wide capability gaps may run the risk of staying invisible.</q> And the success measures: <q>measured against a baseline… through the baseline survey and platform analytics.</q></div>
+        <ol class="do-list cue-hide">
+          <li>Click <b>Centre Insights</b>. Read the subtitle: "built only from approved evidence. Levels, never scores."</li>
+          <li><b>Heatmap · educators × subdomains</b>: point at the <b>3.4 Self-Regulation</b> column, where most of the centre is growing. Click a cell to drill into indicators.</li>
+          <li><b>Blind spots</b>: "No evidence in the last 90 days: <b>2.1.3 Diversity</b>". "Nobody has been observed on this all term. Without Tend, nobody would know."</li>
+          <li><b>Learning groups</b>: a 4-week group for the 3.4 gap with peer leads already suggested. Click <b>Build this learning group</b>.</li>
+          <li>Click <b>Metrics</b>: <b>Sandbox Metrics — "Every KPI in the challenge brief, measured live inside Tend."</b> Walk the seven tiles quickly, open one <b>How measured</b>, and point at <b>Export CSV / PDF</b>.</li>
+        </ol>
+        <p class="say">"Everything you just watched for Aisha rolls up. Sandra can see that self-regulation is a centre-wide gap, so she builds one learning group instead of sending 15 people on 15 courses. She can see diversity is a blind spot nobody has observed this term. And this page is your success criteria: LNA agreement, transcription accuracy, documentation time, tagging accuracy, narrative acceptance, strategy use and adoption, all measured from real use, ready to compare with your baseline survey."</p>
+        <div class="proof cue-hide"><b>Proof points:</b> aggregated, centre-wide view and blind spots · targeted group learning · all seven brief KPIs instrumented with "how measured" · CSV/PDF export for the sandbox report.</div>
+        <div class="fallback cue-hide"><b>Don't</b> quote the "time saved" or "minutes per write-up" numbers on screen as results. They are computed from synthetic seed data against an assumed ~90-minute baseline. Say: "These are demo numbers. In the pilot this baseline comes from your survey."</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── BEAT 8 ───────────── -->
+  <section id="b8" data-cut="deep">
+    <div class="beat">
+      <div class="beat-head">
+        <h2><span class="num">8</span> Beyond three centres <span class="tag deep">22 min</span></h2>
+        <div class="beat-meta"><span>Persona: <b>Daniel Koh</b></span><span>URL: <code>/network</code> → <code>/programmes</code> → <code>/registry</code></span><span>≈ 2:30</span></div>
+      </div>
+      <div class="beat-body">
+        <div class="pain cue-hide"><div class="label">Brief requirement</div><q>Should support multi-centre usage with minimal additional infrastructure… transferable to other operators.</q> And: <q>Tagging and interpretation accuracy must be refined iteratively with any updates to the relevant frameworks.</q></div>
+        <ol class="do-list cue-hide">
+          <li>Sign in as <b>Daniel Koh</b>. <b>Network</b>: the share of educators growing, by centre and subdomain. Point at the subtitle: groups under 5 educators are hidden, so no one can be singled out.</li>
+          <li><b>Programmes</b>: early-childhood courses synced from the SkillsFuture course directory (data.gov.sg), with fees after subsidy. New courses arrive with an <b>AI suggestion</b> of framework skills; HQ clicks <b>Approve</b> before anything is recommended to educators.</li>
+          <li><b>Framework Registry</b>: QTT, the Skills Framework, the infant & toddler set and Agape's own TRUE values, stored as versioned data. "An update needs no code, and old records keep the version they were made with."</li>
+        </ol>
+        <p class="say">"For HQ, it's the same pattern across every centre, and it protects people: small groups are hidden. The course catalogue keeps itself current from SkillsFuture, with AI suggesting the framework mapping and HQ approving it. Frameworks are stored as data, so when ECDA updates QTT we load a new version without rebuilding anything. That's how this moves from three Agape centres to the sector."</p>
+        <div class="proof cue-hide"><b>Proof points:</b> multi-centre and multi-org from day one (row-level security per org and centre) · privacy-preserving aggregation · live national course feed with human-approved AI tagging · versioned frameworks for continuous refinement.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── CLOSE ───────────── -->
+  <section id="close">
+    <div class="dark-panel">
+      <h2>Close</h2>
+      <p class="say">"One observation, the same day: the teacher chose the focus, the leader captured it without a clipboard, the AI drafted it from evidence, the leader approved it, the teacher reflected and tried something the next morning, and it became part of her plan and her centre's picture. Ask, observe, approve, grow, scale. It starts with the teacher, and the leader decides at every step. We'd like to prove it at your three centres, against your own baseline."</p>
+      <p class="cue-hide" style="margin:14px 0 0">Then stop talking. Hand to Q&A. Leave the Sandbox Metrics page on screen: it is the slide that answers "how will we know it worked?".</p>
+    </div>
+  </section>
+
+  <div class="divider cue-hide">Preparation</div>
+
+  <!-- ───────────── COVERAGE ───────────── -->
+  <section id="coverage" class="cue-hide">
+    <h2>Brief coverage map</h2>
+    <p class="section-sub">Keep this on a second screen. If a panelist asks "do you do X?", find the row and jump to the screen.</p>
+    <div class="card tbl-wrap">
+      <table>
+        <tr><th>Brief asks for</th><th>Where it is in Tend</th><th>Beat</th></tr>
+        <tr><td>LNA mapped to QTT and the Skills Framework</td><td>My Growth → Needs analysis → Growth Snapshot</td><td>1</td></tr>
+        <tr><td>Dynamic, evolving IDP</td><td>My Growth plan (versioned, co-confirmed) · Educator 360 suggested updates · debrief actions</td><td>1, 6</td></tr>
+        <tr><td>Speech-to-text, notes, photos, video on mobile</td><td>Observe capture studio (dictation, notes, photo with face blur, ★ moments, offline sync)</td><td>3</td></tr>
+        <tr><td>Automatic QTT tagging, narrative for review</td><td>Review workspace: tags, Glow / Grow / Next step with citations</td><td>4</td></tr>
+        <tr><td>Human in the loop for all AI output</td><td>Approval gate, Tone Guard, "Drafted with AI · reviewed by" label, HQ approval of course tags</td><td>4, 8</td></tr>
+        <tr><td>Micro-coaching, chatbot-style</td><td>Try tomorrow cards with "Tried it" · Coach chat</td><td>5</td></tr>
+        <tr><td>Leaders see coaching discussions</td><td>Educator 360 → Coach themes (themes only, educators are told; private journal never shared)</td><td>6</td></tr>
+        <tr><td>Targeted training, peer and internal PD, WSQ/ECDA courses</td><td>Learn pathways (peer → in-house → micro → course) · Peer Match · Programmes from SkillsFuture</td><td>5, 8</td></tr>
+        <tr><td>Role-based access</td><td>Educator / Leader / HQ / Admin areas, enforced by database row-level security</td><td>throughout</td></tr>
+        <tr><td>Centre-wide view, blind spots</td><td>Centre Insights heatmap, blind spots, learning groups · Network for HQ</td><td>7, 8</td></tr>
+        <tr><td>Measurable KPIs</td><td>Sandbox Metrics: all seven KPIs, "how measured", CSV/PDF</td><td>7</td></tr>
+        <tr><td>Device-agnostic, no install</td><td>Web app; bottom bar on phones, side rail on desktop</td><td>3, 5</td></tr>
+        <tr><td>Varying digital confidence</td><td>English, 中文, Bahasa Melayu · text up to 130% · WCAG 2.2 AA · one action per empty screen</td><td>1</td></tr>
+        <tr><td>Continuous refinement as frameworks change</td><td>Framework Registry (versioned data) · monthly catalogue sync</td><td>8</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────────── Q&A ───────────── -->
+  <section id="qa" class="qa cue-hide">
+    <h2>Tough questions, honest answers</h2>
+    <p class="section-sub">This panel will probe data handling and cost. Credibility comes from saying clearly what is done and what is pilot work. Never overclaim; the brief makes several items mandatory.</p>
+
+    <details>
+      <summary>"Is data hosted in Singapore? Is there zero data retention?"</summary>
+      <div class="ans">
+        <p>The database (Supabase) can be hosted in the Singapore region. Every AI call is logged with its model, tokens, cost and region.</p>
+        <p><span class="honest">Be honest:</span> Singapore in-region inference for the AI model is not yet confirmed. Say it is an open item for the pilot, that the AI layer is swappable behind one gateway, and that offline mode runs the whole pipeline with no external AI call. Don't call offline mode a "residency mode". If ZDR terms with the model provider aren't signed yet, say so.</p>
+      </div>
+    </details>
+    <details>
+      <summary>"What about PDPA and children's privacy?"</summary>
+      <div class="ans">
+        <p>Child names are redacted before drafting. Faces in photos are blurred on the device before upload. Educators can see who accessed their records (Preferences → "Who accessed your records"). The audit log is append-only. Private reflections are never visible to leaders or HQ. Network views hide groups under 5. Access rules are enforced in the database and covered by security tests that try to break them.</p>
+        <p><span class="honest">Be honest:</span> the brief requires a VAPT before live data. That is scheduled pre-pilot, not done.</p>
+      </div>
+    </details>
+    <details>
+      <summary>"Will teachers feel watched?"</summary>
+      <div class="ans"><p>Point back to beats 2 and 5: the teacher can ask for observations, chooses the focus, reflects before reading, can add context, and never sees a score, average or rank. The tagline is "Growth, not grading".</p></div>
+    </details>
+    <details>
+      <summary>"How accurate is the transcription and tagging?"</summary>
+      <div class="ans">
+        <p>Both are measured, not claimed. Transcription accuracy is calculated from the corrections leaders make in review. Tagging accuracy is the share of AI tags leaders accept unchanged. After review, 100% of what's shared is leader-approved, which matches the brief.</p>
+        <p><span class="honest">Be honest:</span> we have no pilot accuracy figures yet. The demo uses synthetic data. Don't quote numbers from the Metrics page as results.</p>
+      </div>
+    </details>
+    <details>
+      <summary>"What does it cost to run at 3 centres, or 300?"</summary>
+      <div class="ans"><p>Every AI call is logged with tokens and cost, so cost per observation is measured from day one. Refer to the cost forecast in the proposal. <span class="honest">Don't</span> invent a per-centre figure on stage.</p></div>
+    </details>
+    <details>
+      <summary>"Does it work in a noisy classroom or with no Wi-Fi?"</summary>
+      <div class="ans"><p>Capture saves on the device when offline and syncs later ("Offline — saving on this device"). Leaders can always type or use their keyboard's dictation. The brief itself accepts lower accuracy during play time.</p></div>
+    </details>
+    <details>
+      <summary>"What isn't built yet?"</summary>
+      <div class="ans"><p>Say it plainly: Tamil, SSO and MFA, framework upload / compare / re-map, batch review, nudges, ambient recording, a practice studio and an in-app help assistant are planned for the pilot. Chinese covers the core interface; some page copy is still English. Skills Framework codes and course titles are samples until Agape's data is loaded.</p></div>
+    </details>
+  </section>
+
+  <!-- ───────────── SETUP ───────────── -->
+  <section id="setup" class="cue-hide">
+    <h2>Setup and recovery</h2>
+    <p class="section-sub">The fastest way to lose a panel is 90 seconds of fumbling. Do all of this before anyone is in the room.</p>
+    <div class="card">
+      <div class="label">The night before</div>
+      <ul class="check">
+        <li><input type="checkbox" aria-label="done"><span>Run <code>pnpm db:start && pnpm db:reset && pnpm dev</code>. On hosted Supabase: <code>ALLOW_REMOTE_SEED=1 pnpm db:remote migrate</code> then reset.</span></li>
+        <li><input type="checkbox" aria-label="done"><span><code>DEMO_MODE=1</code> in <code>.env.local</code>, or the persona list won't show on <code>/login</code>.</span></li>
+        <li><input type="checkbox" aria-label="done"><span>Decide: AI key on (richer drafts, live transcription) or off (offline mode, fully predictable). For a high-stakes pitch, rehearse with the setting you will use. Run <code>pnpm ai:smoke</code> if the key is on.</span></li>
+        <li><input type="checkbox" aria-label="done"><span>Rehearse the full run twice, timed, then <b>reset again</b>. Running the story changes the data: Ravi can ask only once, and Aisha's observation moves on after beat 3.</span></li>
+        <li><input type="checkbox" aria-label="done"><span>Record a backup screen capture of the whole run, in case the venue network fails.</span></li>
       </ul>
-      <div class="why"><b>Why this matters:</b> the single biggest demo-killer is losing 90 seconds to environment setup mid-story. Do it before anyone's watching.</div>
     </div>
-  </section>
-
-  <div class="divider">The story begins</div>
-
-  <section id="act1">
-    <h2><span class="step-num">1</span> Ravi asks to be observed</h2>
-    <p class="section-sub">URL: <code>/login</code> → <code>/home</code> (Ravi), then <code>/today</code> → <code>/observe?request=…</code> (Sandra)</p>
     <div class="card">
-      <div class="label">Click, in order</div>
-      <ol class="do-list">
-        <li>On <code>/login</code>, click the row <b>"Ravi Kumar &nbsp; N2 Teacher · first year"</b>. You land on <code>/home</code>.</li>
-        <li>The top card reads <b>"Ready for feedback?"</b> with the heading <b>"Ask your leader to observe you"</b>. (It only appears when the educator has nothing scheduled, which is why Ravi is used here and not Aisha.)</li>
-        <li>Click the box <b>"Anything they should know? (optional)"</b> and type a short note, for example <i>Story time on Thursday, trying open questions</i>. A counter shows 0/300.</li>
-        <li>Click <b>"Request an observation"</b>. A toast says "Request sent to your centre leader", and the card turns into <b>"Requested · Your leader has your request"</b>, quoting the note, with a <b>"Withdraw request"</b> button.</li>
-        <li>Sign out (bottom-left of the nav), return to <code>/login</code> and click <b>"Sandra Tan &nbsp; Centre Leader · Punggol"</b>. You land on <b>Today</b>.</li>
-        <li>The first row in <b>"Needs you"</b> is <b>"Ravi Kumar · Asked to be observed · “Story time on Thursday…”"</b> with an amber hand icon and <b>"Pick a time"</b> on the right. Click it. This opens <code>/observe?request=…</code>.</li>
-        <li>On the Schedule form, an amber note reads <b>"Ravi Kumar asked to be observed"</b> and repeats the note. The Educator field is locked to Ravi. Next to the note is a <b>"Decline request"</b> button (don't click it in the main story).</li>
-        <li>Fill <b>"When (Singapore time)"</b> with any future date and time, leave the rest, and click <b>"Schedule"</b>. A toast says "Scheduled for Ravi Kumar — they’ll choose a focus", and the Upcoming list now shows <b>"Ravi Kumar · Story time · waiting for focus"</b>.</li>
-      </ol>
-      <div class="say">"Until now, only the leader could start an observation. Ravi, a first-year teacher, asks for one himself, with a note about what he's trying. Sandra still decides when, so she keeps the calendar and who gets observed stays fair. Her queue lit up the moment he asked."</div>
-      <div class="watch"><b>If asked "what if the leader is too busy?":</b> click <b>Decline request</b>. The educator is notified and can ask again later. They can also withdraw their own request.</div>
-      <div class="why"><b>Why this is one of the 20%:</b> it shows the educator starting the loop, not only receiving it, without handing over control. One extra screen, and it answers "is this just surveillance?" before anyone asks.</div>
+      <div class="label">In the room</div>
+      <ul class="check">
+        <li><input type="checkbox" aria-label="done"><span>Use separate browser profiles (or one normal + one incognito window): <b>Sandra</b> on one, educators on the other. No sign-out fumbling between beats 3, 4 and 5.</span></li>
+        <li><input type="checkbox" aria-label="done"><span>If possible, run Sandra's capture (beat 3) on a tablet and Aisha's feedback (beat 5) on a phone, mirrored to the screen. "Device-agnostic" lands harder when they see it.</span></li>
+        <li><input type="checkbox" aria-label="done"><span>Browser zoom at 110–125% so the back row can read it. Close notifications.</span></li>
+        <li><input type="checkbox" aria-label="done"><span>Have the challenge brief open in a tab. Quoting it word for word is the strongest relevance signal you have.</span></li>
+      </ul>
+      <div class="fallback"><b>If something breaks live:</b> say "Let me show you the recording of this step", switch to the backup video for that beat, and come back to the live app for the next one. Never debug in front of the panel.</div>
     </div>
   </section>
 
-  <section id="act2">
-    <h2><span class="step-num">2</span> Aisha chooses her focus</h2>
-    <p class="section-sub">URL: <code>/login</code> → URL: <code>/home</code></p>
-    <div class="card">
-      <div class="label">Click, in order</div>
-      <ol class="do-list">
-        <li>On <code>/login</code>, find the card titled <b>"Demo: sign in as"</b>. It's a list of buttons, each showing a name on the left and a role on the right.</li>
-        <li>Click the row that reads <b>"Aisha binte Rahman &nbsp; K1 Preschool Teacher"</b>. No password needed — this signs you in instantly and redirects to <code>/home</code>.</li>
-        <li>On the Home page, the <b>"Coming up"</b> card shows the story time Sandra already scheduled. Click its button <b>"Choose what I'd like feedback on"</b> (a <code>Target</code> icon).</li>
-        <li>This navigates to a real page, <code>/focus/[id]</code> — not a popup. Pick the indicator shown there (demo data is pre-seeded to <b>3.3.4</b>). Save your selection.</li>
-        <li>You're taken back to <code>/home</code>; the button now reads <b>"Change my focus"</b> — your proof the pick registered.</li>
-      </ol>
-      <div class="label">Say</div>
-      <p class="say">"Normally feedback happens to a teacher. Here, Aisha decides what she wants it to be about. She picks indicator 3.3.4 herself, and Sandra will see that before she walks in."</p>
-      <div class="why"><b>Why this is one of the 20%:</b> the teacher chooses what the feedback is about, which keeps the product a growth tool owned by the teacher, not a surveillance tool for leaders. Keep it to about 20 seconds.</div>
-    </div>
-  </section>
-
-  <section id="act3">
-    <h2><span class="step-num">3</span> Sandra observes, live</h2>
-    <p class="section-sub">URL: <code>/login</code> → URL: <code>/observe</code> → URL: <code>/observe/[id]</code></p>
-    <div class="card">
-      <div class="label">Click, in order</div>
-      <ol class="do-list">
-        <li>Sign out of Aisha (or open a second browser/incognito window). On <code>/login</code>, click <b>"Sandra Tan &nbsp; Centre Leader, Punggol"</b>.</li>
-        <li>In the left nav, click <b>"Observe"</b>. Page header literally says "Observe"; subtitle: "Short, focused micro-observations. The educator chooses the focus; you capture, Tend drafts."</li>
-        <li>In the upcoming list, click the card <b>"Aisha binte Rahman · K1 story time"</b>. This opens <code>/observe/[id]</code>.</li>
-        <li>At the top of that page is a card labelled <b>"Pre‑brief"</b> — point at it: it shows Aisha's chosen indicator tagged "Chosen focus" and a "Look for" list. This is not a popup, it's always on this page.</li>
-        <li>Click the large circular <b>Play</b> button (labelled "Start observation"). Helper text under it: "Start when you're ready. Dictate quietly; type a note any time."</li>
-        <li>Click <b>"Play demo dictation (synthetic)"</b> — only visible before you've captured anything. This auto-plays scripted lines about Aisha's story time so you don't have to talk over yourself.</li>
-        <li>While it plays, click the round amber <b>★ star button</b> ("Mark a moment") once — a line "★ Moment" appears in the transcript in bold amber.</li>
-        <li>Click <b>"End observation"</b> (the green primary button with a check icon at the bottom). It shows "Saving and drafting…" for a moment, then redirects you straight to the Review screen.</li>
-      </ol>
-      <div class="say">"Sandra sees exactly what Aisha asked for before she walks in — that's the pre-brief card. She starts, flags one moment with a single star tap, and ends it. Seconds, not a form."</div>
-      <div class="watch"><b>If asked about real audio:</b> "Needs the OPENAI_API_KEY live; same flow either way" — one sentence, then move on.</div>
-    </div>
-  </section>
-
-  <section id="act4">
-    <h2><span class="step-num">4</span> From evidence to feedback — with a trust check built in</h2>
-    <p class="section-sub">URL: <code>/reviews/[id]</code> (you land here automatically after "End observation")</p>
-    <div class="card">
-      <div class="label">Click, in order</div>
-      <ol class="do-list">
-        <li>You're on the Review workspace. Evidence items sit in a left/side column, each with a timestamp chip — click one chip to seek/play that moment.</li>
-        <li>The draft is grouped under headings <b>"Glows"</b> (up to 3), <b>"Grows"</b> (up to 2), and <b>"Next step"</b> — each line is an editable text box, not static text.</li>
-        <li>Click into any "Grows" text box and type the word <code>failed</code> anywhere in the sentence.</li>
-        <li>Watch it trigger <i>immediately as you type</i> (no save needed): a warning appears — <b>"Tone Guard: 'failed' can feel judgemental."</b> — with a button <b>"Use: '…rewritten text…'"</b>. Click that button to accept the rewrite.</li>
-        <li>Scroll to the bottom and click <b>"Approve & share with Aisha"</b>. (This button is disabled/greyed out until every line is clean, cited, and within the word limit — point that out.)</li>
-        <li>Footer line above the button reads: <i>"Nothing reaches Aisha until you approve. It will be labelled 'Drafted with AI · reviewed by Sandra Tan.'"</i> — read it aloud.</li>
-      </ol>
-      <div class="say">"The draft isn't generic praise — it's cited and evidence-linked. And if I try to write something harsh — watch — Tone Guard catches it, live, as I type."</div>
-      <div class="why"><b>Highest-leverage moment in the demo:</b> answers "is the AI making things up?" (cited), "is this punitive?" (names redacted), and "can this say something cruel?" (Tone Guard, live) in under 30 seconds.</div>
-    </div>
-  </section>
-
-  <div class="divider">Same day — the loop closes</div>
-
-  <section id="act5">
-    <h2><span class="step-num">5</span> Aisha grows — not just reads</h2>
-    <p class="section-sub">URL: <code>/home</code> → URL: <code>/feedback/[id]</code> → URL: <code>/coach</code></p>
-    <div class="card">
-      <div class="label">Click, in order</div>
-      <ol class="do-list">
-        <li>Switch back to Aisha's session, go to <code>/home</code>. A new card now reads <b>"New growth notes · K1 story time"</b>, subtext "From Sandra Tan. Take a moment to reflect first." Click it.</li>
-        <li>You land on a gate screen, heading <b>"Before you read them: how do you think it went?"</b> — a required textarea (placeholder: "e.g. The children were quiet when I asked why…").</li>
-        <li>Type at least a few words, then click <b>"Save reflection and read my notes"</b> (stays disabled below ~3 characters — type enough to unlock it).</li>
-        <li>The feedback unlocks: Glows, then each Grow with buttons <b>"I agree"</b> and <b>"Add context"</b> (click "Add context" to reveal a textarea + Send/Cancel), then the Next step card.</li>
-        <li>At the bottom, click the 👍 ("Helpful") icon button under "Were these notes helpful?"</li>
-        <li>In the left nav, click <b>"Coach"</b> (<code>/coach</code>) and type something like "my K1s go quiet when I ask open questions" into the chat to show a live coaching reply.</li>
-      </ol>
-      <div class="say">"Same day — not next term's appraisal cycle. And notice the order: she reflects before she even sees the feedback. That's closed-loop growth, not a PDF in an inbox."</div>
-      <div class="why"><b>Why it's in the 20%:</b> this is the half every observation tool skips — what happens *after* feedback is given.</div>
-    </div>
-  </section>
-
-  <section id="act6">
-    <h2><span class="step-num">6</span> The debrief writes itself</h2>
-    <p class="section-sub">URL: <code>/reviews</code> → URL: <code>/reviews/[id]</code></p>
-    <div class="card">
-      <div class="label">Click, in order</div>
-      <ol class="do-list">
-        <li>Back in Sandra's session, click <b>"Reviews"</b> in the nav. Header "Reviews"; the list is grouped under "Waiting for your review", "Shared · waiting for the educator", and <b>"Ready to debrief"</b>.</li>
-        <li>Click the observation under "Ready to debrief" (it moves there once Aisha has acknowledged the feedback).</li>
-        <li>You land on the <b>Debrief</b> panel — point at the numbered agenda (celebrate / questions / decision), built from Aisha's own reflection text.</li>
-        <li>Click <b>"Start 15-minute debrief"</b> — a countdown timer starts at 15:00.</li>
-      </ol>
-      <div class="say">"Sandra doesn't walk in guessing what to talk about — this agenda came from what Aisha herself reflected on."</div>
-    </div>
-  </section>
-
-  <section id="act7">
-    <h2><span class="step-num">7</span> Zoom out — one teacher becomes a pattern</h2>
-    <p class="section-sub">URL: <code>/insights</code> → URL: <code>/network</code> (as Daniel)</p>
-    <div class="card">
-      <div class="label">Click, in order</div>
-      <ol class="do-list">
-        <li>Still as Sandra, click <b>"Centre Insights"</b> in the nav. Title "Centre Insights", subtitle "Where the centre is growing together — built only from approved evidence. Levels, never scores."</li>
-        <li>Point at the heatmap section, "Heatmap · educators × subdomains" — click any cell to drill into that subdomain's view.</li>
-        <li>Sign out, go to <code>/login</code>, click <b>"Daniel Koh &nbsp; HQ L&D"</b>.</li>
-        <li>Click <b>"Network"</b> in the nav (<code>/network</code>) — show the same kind of pattern rolled up across centres.</li>
-      </ol>
-      <div class="say">"Everything you just watched happen to one teacher rolls up automatically — Sandra sees her centre's pattern, Daniel sees the whole network, with nobody filling in a spreadsheet."</div>
-      <div class="why"><b>Why it's in the 20%:</b> the only moment that proves ROI beyond one happy teacher.</div>
-    </div>
-  </section>
-
-  <div class="timeline print-hide">
-    <div class="tstop"><div class="dot"></div>Request<br>(Ravi)</div>
-    <div class="tstop"><div class="dot"></div>Focus<br>(Aisha)</div>
-    <div class="tstop"><div class="dot"></div>Observe<br>(Sandra)</div>
-    <div class="tstop"><div class="dot"></div>Trust check<br>(Tone Guard)</div>
-    <div class="tstop"><div class="dot"></div>Grow<br>(Aisha)</div>
-    <div class="tstop"><div class="dot"></div>Debrief<br>(Sandra)</div>
-    <div class="tstop"><div class="dot"></div>Scale<br>(Daniel)</div>
-  </div>
-
-  <section class="closer" id="closer">
-    <h2>The line to close on</h2>
-    <p class="say" style="margin-bottom:0;">"One observation, same day, became evidence-linked feedback the teacher could act on, a debrief that ran itself, and a pattern her leader and HQ could both see. That whole loop — ask, observe, trust, grow, scale — is Tend, and it starts with the teacher. Everything else in the product supports this loop; nothing else replaces it."</p>
-  </section>
-
-  <footer>Tend — Educator Growth Studio · Demo walkthrough · Synthetic data only, Singapore residency pending (PRD Q4)</footer>
+  <footer>Tend — Educator Growth Studio · Client demo script · Synthetic data only. Singapore in-region AI inference is pending confirmation.</footer>
 </div>
+
+<script>
+(function(){
+  var body = document.body;
+  function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+  function bind(segId, apply, key){
+    var seg = document.getElementById(segId);
+    var btns = seg.querySelectorAll('button');
+    function set(v){
+      btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
+      apply(v); store(key, v);
+    }
+    btns.forEach(function(b){ b.addEventListener('click', function(){ set(b.dataset.v); }); });
+    var saved = store(key);
+    if (saved && seg.querySelector('[data-v="'+saved+'"]')) set(saved);
+  }
+  bind('cutSeg', function(v){ body.setAttribute('data-cut', v); }, 'tend-demo-cut');
+  bind('viewSeg', function(v){ body.classList.toggle('cue', v === 'cue'); }, 'tend-demo-view');
+})();
+</script>
 </body>
 </html>
