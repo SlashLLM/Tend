@@ -1,7 +1,7 @@
 'use client';
 import { CalendarCheck, CheckCircle2, CircleDashed, Hourglass, Loader2, Users } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { setActionStatus } from '@/app/actions/idp';
 import { cancelPeerObservation, completePeerObservation, requestPeerObservation } from '@/app/actions/peer';
@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { actionStage, currentPeerSession, type ActionView } from '@/lib/peer';
+import { useBusy } from '@/lib/use-busy';
 
 /** <input type="datetime-local"> value (browser-local) → ISO with offset. */
 const toIso = (local: string) => (local ? new Date(local).toISOString() : null);
@@ -19,7 +20,7 @@ const toIso = (local: string) => (local ? new Date(local).toISOString() : null);
  * see the booking and record what they noticed. Leaders see the same state, read-only.
  */
 export function ActionItem({ action: a, canAct }: { action: ActionView; canAct: boolean }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('action');
   const tc = useTranslations('common');
   const tw = useTranslations('workspace');
@@ -62,7 +63,7 @@ export function ActionItem({ action: a, canAct }: { action: ActionView; canAct: 
       <div className="grid min-w-0 flex-1 gap-1.5">
         <span>
           {a.description}
-          {stage === 'awaiting_endorsement' && <span className="ml-2 rounded-full bg-amber/15 px-2 text-xs text-amber">{t('awaiting')}</span>}
+          {stage === 'awaiting_endorsement' && <span className="ml-2 rounded-full border border-amber/40 bg-amber/10 px-2 text-xs text-foreground">{t('awaiting')}</span>}
         </span>
 
         {/* state line */}

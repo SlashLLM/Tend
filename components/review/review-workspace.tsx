@@ -1,11 +1,14 @@
 'use client';
-import { AlertTriangle, Check, Loader2, Pencil, Plus, RefreshCw, Send, Sparkles, Trash2, Wand2, X } from 'lucide-react';
+import { AlertTriangle, Check, ChevronLeft, ChevronRight, Keyboard, Loader2, Pencil, Plus, RefreshCw, Send, Sparkles, Trash2, UserCheck, Wand2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
+import { useNavigateAfterAction } from '@/lib/use-navigate-after-action';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Link } from '@/i18n/navigation';
 import { AiLabel } from '@/components/tend/ai-label';
 import { EvidenceChip } from '@/components/tend/evidence-chip';
 import { IndicatorTag } from '@/components/tend/indicator-tag';
@@ -14,10 +17,11 @@ import { isPossible, formatMs } from '@/lib/levels';
 import { MAX_WORDS, words } from '@/lib/pipeline/citations';
 import { rewrite, toneFlags } from '@/lib/pipeline/tone';
 import type { NarrativeContent, Sentence } from '@/lib/pipeline/types';
-import { addTag, approveAndShare, beginReview, regenerate, reviewTag, setAside } from '@/app/actions/review';
+import { addTag, approveAndShare, beginReview, handToLeader, regenerate, reviewTag, setAside } from '@/app/actions/review';
+import { useBusy } from '@/lib/use-busy';
 
-export type ReviewUnit = { id: string; idx: number; text: string; start_ms: number; end_ms: number; photos: string[]; audioId: string | null };
-export type ReviewTag = { id: string; unitId: string | null; code: string; name: string; level: number; valence: 'glow' | 'grow'; confidence: number; state: string; source: string; reason: string | null };
+export type ReviewUnit = { id: string; idx: number; text: string; start_ms: number; end_ms: number; photos: string[]; videos?: string[]; audioId: string | null };
+export type ReviewTag = { id: string; unitId: string | null; code: string; name: string; level: number; valence: 'glow' | 'grow'; confidence: number; state: string; source: string; reason: string | null; /** Agape TRUE values lens: read-only, never a QTT tag */ lens?: boolean };
 export type ReviewCard = { id: string; title: string; body: Record<string, string> };
 
 type Props = {
@@ -33,6 +37,11 @@ type Props = {
   goals: { id: string; code: string; name: string }[];
   peers: { code: string; name: string; peer: string }[];
   mode: string;
+  /** Batch review: where this draft sits in the queue (J/K move through it). */
+  queue?: { position: number; total: number; prev: string | null; next: string | null } | null;
+  /** Only centre leaders approve; a mentor who observed hands the draft to them (PRD M4 mentor rules). */
+  canApprove?: boolean;
+  isObserver?: boolean;
 };
 
 type Section = 'glows' | 'grows';
@@ -47,7 +56,8 @@ export function ReviewWorkspace(p: Props) {
   const [editingUnit, setEditingUnit] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState<string[]>([]);
   const [highlight, setHighlight] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
+  const { go } = useNavigateAfterAction(pending);
   const [addFor, setAddFor] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -70,6 +80,28 @@ export function ReviewWorkspace(p: Props) {
   const allSentences = [...content.glows, ...content.grows, content.next_step];
   const flagged = allSentences.filter((s) => toneFlags(s.text).length > 0).length;
   const uncited = allSentences.filter((s) => s.text.trim() && s.evidence_ids.filter((id) => unitById.has(id)).length === 0).length;
+  const canApprove = p.canApprove !== false;
+  const shareable = canApprove && !pending && flagged === 0 && uncited === 0 && total <= MAX_WORDS && !!content.next_step.text.trim();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  // Batch review shortcuts (PRD M4): J/K next/previous draft, A approve & share (asks first), ? help.
+  // Ignored while typing, and while a dialog is open.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || confirmOpen || helpOpen) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) return;
+      if (e.key === 'j' && p.queue?.next) router.push(`/reviews/${p.queue.next}`);
+      else if (e.key === 'k' && p.queue?.prev) router.push(`/reviews/${p.queue.prev}`);
+      else if (e.key === 'a' && shareable) {
+        e.preventDefault();
+        setConfirmOpen(true);
+      } else if (e.key === '?') setHelpOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [confirmOpen, helpOpen, p.queue, router, shareable]);
 
   const seek = (unitId: string) => {
     const u = unitById.get(unitId);
@@ -99,7 +131,7 @@ export function ReviewWorkspace(p: Props) {
       }
     });
 
-  const approve = () =>
+  const approve = (advance = false) =>
     start(async () => {
       try {
         const res = await approveAndShare({
@@ -110,7 +142,9 @@ export function ReviewWorkspace(p: Props) {
           dismissedCards: dismissed,
         });
         toast.success(t('shared', { name: first, pct: Math.round(res.editRatio * 100) }));
-        router.refresh();
+        setConfirmOpen(false);
+        if (advance && p.queue?.next) go(`/reviews/${p.queue.next}`);
+        else router.refresh();
       } catch (e) {
         console.error(e);
         toast.error(t('shareFailed'));
@@ -119,6 +153,46 @@ export function ReviewWorkspace(p: Props) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      {p.queue && p.queue.total > 1 && (
+        <nav aria-label={t('queueLabel')} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2 text-sm lg:col-span-2">
+          <span className="tabular-nums">{t('queuePos', { n: p.queue.position, total: p.queue.total })}</span>
+          <span className="flex items-center gap-1">
+            {p.queue.prev && <Link href={`/reviews/${p.queue.prev}`} className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 hover:bg-card"><ChevronLeft className="size-4" aria-hidden /> {t('prevDraft')}</Link>}
+            {p.queue.next && <Link href={`/reviews/${p.queue.next}`} className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 hover:bg-card">{t('nextDraft')} <ChevronRight className="size-4" aria-hidden /></Link>}
+            <button type="button" onClick={() => setHelpOpen(true)} className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-muted-foreground hover:bg-card hover:text-foreground"><Keyboard className="size-4" aria-hidden /> {t('shortcuts')}</button>
+          </span>
+        </nav>
+      )}
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('confirmTitle', { name: first })}</DialogTitle>
+            <DialogDescription>{t('confirmBody', { name: first })}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" className="min-h-11" onClick={() => setConfirmOpen(false)}>{t('cancel')}</Button>
+            <Button className="min-h-11" disabled={!shareable} onClick={() => approve(true)}>
+              {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} {t('approve', { name: first })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('shortcutsTitle')}</DialogTitle>
+            <DialogDescription>{t('shortcutsHint')}</DialogDescription>
+          </DialogHeader>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            {(['j', 'k', 'a', 'q'] as const).map((k) => (
+              <div key={k} className="contents">
+                <dt><kbd className="rounded border bg-muted px-2 py-0.5 font-mono">{k === 'q' ? '?' : k.toUpperCase()}</kbd></dt>
+                <dd>{t(`key.${k}`)}</dd>
+              </div>
+            ))}
+          </dl>
+        </DialogContent>
+      </Dialog>
       {/* ── Evidence ── */}
       <section aria-labelledby="evidence-h" className="grid content-start gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -128,7 +202,8 @@ export function ReviewWorkspace(p: Props) {
         {p.units.length === 0 && <p className="tend-card p-4 text-sm text-muted-foreground">{t('noEvidence')}</p>}
         <ol className="grid gap-3">
           {p.units.map((u) => {
-            const unitTags = p.tags.filter((x) => x.unitId === u.id && x.state !== 'rejected');
+            const unitTags = p.tags.filter((x) => x.unitId === u.id && x.state !== 'rejected' && !x.lens);
+            const lensTags = p.tags.filter((x) => x.unitId === u.id && x.lens);
             const text = corrections[u.id] ?? u.text;
             return (
               <li key={u.id} id={`unit-${u.id}`} className={cn('tend-card grid gap-2 p-4 transition-shadow', highlight === u.id && 'ring-2 ring-primary')}>
@@ -143,11 +218,14 @@ export function ReviewWorkspace(p: Props) {
                 ) : (
                   <p className="text-sm leading-relaxed">{text}</p>
                 )}
-                {u.photos.length > 0 && (
-                  <div className="flex gap-2">
+                {(u.photos.length > 0 || (u.videos?.length ?? 0) > 0) && (
+                  <div className="flex flex-wrap gap-2">
                     {u.photos.map((ph) => (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img key={ph} src={`/api/media/${ph}`} alt={t('photoAlt')} className="h-20 w-28 rounded-md object-cover" />
+                    ))}
+                    {(u.videos ?? []).map((v) => (
+                      <video key={v} src={`/api/media/${v}`} controls muted playsInline preload="metadata" aria-label={t('videoAlt')} className="h-20 w-36 rounded-md bg-muted object-cover" />
                     ))}
                   </div>
                 )}
@@ -156,6 +234,14 @@ export function ReviewWorkspace(p: Props) {
                     <TagRow key={tag.id} t={tag} disabled={pending} onAct={(a, l) => act(() => reviewTag(tag.id, a, l))} />
                   ))}
                 </ul>
+                {lensTags.length > 0 && (
+                  <p className="flex flex-wrap items-center gap-1.5 text-xs" aria-label={t('valuesLens')}>
+                    <span className="text-muted-foreground">{t('valuesLens')}:</span>
+                    {lensTags.map((v) => (
+                      <span key={v.id} className="rounded-full border border-amber/40 bg-amber/10 px-2 py-0.5" title={v.reason ?? undefined}>{v.name}</span>
+                    ))}
+                  </p>
+                )}
                 {addFor === u.id ? (
                   <AddTagForm indicators={p.indicators} onCancel={() => setAddFor(null)} onAdd={(ind, level, valence) => act(async () => { await addTag(p.obsId, ind, level, valence, u.id); setAddFor(null); }, t('tagAdded'))} />
                 ) : (
@@ -233,11 +319,17 @@ export function ReviewWorkspace(p: Props) {
             </p>
           )}
           <div className="flex flex-wrap gap-2">
-            <Button className="min-h-11 flex-1" disabled={pending || flagged > 0 || uncited > 0 || total > MAX_WORDS || !content.next_step.text.trim()} onClick={approve}>
-              {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} {t('approve', { name: first })}
-            </Button>
+            {canApprove ? (
+              <Button className="min-h-11 flex-1" disabled={!shareable} onClick={() => approve()}>
+                {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} {t('approve', { name: first })}
+              </Button>
+            ) : p.isObserver ? (
+              <Button className="min-h-11 flex-1" disabled={pending} onClick={() => act(() => handToLeader(p.obsId), t('handedOver'))}>
+                <UserCheck aria-hidden /> {t('handToLeader')}
+              </Button>
+            ) : null}
             <Button variant="outline" className="min-h-11" disabled={pending} onClick={() => act(() => regenerate(p.obsId), t('regenerating'))}><RefreshCw aria-hidden /> {t('regenerate')}</Button>
-            <Button variant="ghost" className="min-h-11" disabled={pending} onClick={() => act(() => setAside(p.obsId), t('setAsideDone'))}>{t('setAside')}</Button>
+            {canApprove && <Button variant="ghost" className="min-h-11" disabled={pending} onClick={() => act(() => setAside(p.obsId), t('setAsideDone'))}>{t('setAside')}</Button>}
           </div>
           <p className="text-xs text-muted-foreground">{t('nothingReaches', { name: first, reviewer: p.reviewerName })}</p>
         </div>

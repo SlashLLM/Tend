@@ -1,16 +1,17 @@
 'use client';
 import { Check, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { decideSuggestion } from '@/app/actions/idp';
+import { useBusy } from '@/lib/use-busy';
 
 type Item = { id: string; kind: string; code: string; name: string; from: number; to: number | null; level: number | null };
 
 /** Suggested IDP updates — the leader accepts or declines; nothing changes automatically (PRD M3.5). */
 export function Suggestions({ items }: { items: Item[] }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('suggestion');
   const tw = useTranslations('workspace');
   const decide = (id: string, accept: boolean) =>

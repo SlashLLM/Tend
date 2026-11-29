@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { PageHeader } from '@/components/tend/page-header';
 import { CoachChat } from './coach-chat';
 import { pageTitle } from '@/lib/i18n/meta';
+import { voiceInputEnabled } from '@/lib/ai/stt';
 
 export const generateMetadata = pageTitle('coach');
 
@@ -27,6 +28,7 @@ export default async function CoachPage({ searchParams }: { searchParams: Promis
     <div className="mx-auto max-w-3xl">
       <PageHeader dateline={t('dateline')} title={t('title')} subtitle={t('subtitle')} />
       <CoachChat
+        voice={voiceInputEnabled()}
         initialThread={thread?.id ?? null}
         initial={(msgs ?? []).map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content, citations: (m.citations as { label: string }[]) ?? [] }))}
         goalId={goal ?? null}

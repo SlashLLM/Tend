@@ -6,10 +6,13 @@ import { dateline } from '@/lib/format';
 import type { RawMetrics } from '@/lib/metrics';
 import { createClient } from '@/lib/supabase/server';
 import { pageTitle } from '@/lib/i18n/meta';
+import { redirect as goTo } from 'next/navigation';
+import { isMentorOnly } from '@/lib/auth/roles';
 
 export const generateMetadata = pageTitle('metrics');
 
 export default async function MetricsPage() {
+  if (isMentorOnly((await getSession())!.memberships)) goTo('/observe');
   const locale = await getLocale();
   const t = await getTranslations('metricsPage');
   const session = (await getSession())!;

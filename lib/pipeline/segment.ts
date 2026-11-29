@@ -9,7 +9,7 @@ const SENTENCE = /(?<=[.!?])\s+(?=[A-Z“"‘'(])/;
 /** Build a timeline of text pieces from transcripts and notes. */
 export function timeline(items: CaptureItem[]) {
   return items
-    .filter((i) => (i.kind === 'audio_chunk' && i.transcript?.trim()) || (i.kind === 'note' && i.text?.trim()))
+    .filter((i) => ((i.kind === 'audio_chunk' || i.kind === 'ambient_chunk') && i.transcript?.trim()) || (i.kind === 'note' && i.text?.trim()))
     .sort((a, b) => a.t_offset_ms - b.t_offset_ms)
     .map((i) => ({ id: i.id, t: i.t_offset_ms, text: (i.kind === 'note' ? i.text : i.transcript)!.trim() }));
 }
@@ -18,7 +18,7 @@ export function segmentOffline(items: CaptureItem[], { maxChars = 220 } = {}): E
   const kinds = new Map(items.map((i) => [i.id, i.kind]));
   const pieces = timeline(items).flatMap((p) => p.text.split(SENTENCE).map((s, k) => ({ ...p, text: s.trim(), first: k === 0 })).filter((s) => s.text.length > 0));
   const moments = items.filter((i) => i.kind === 'moment').map((i) => i.t_offset_ms);
-  const photos = items.filter((i) => i.kind === 'photo');
+  const photos = items.filter((i) => i.kind === 'photo' || i.kind === 'video'); // still and moving images
 
   const units: EvidenceUnit[] = [];
   let cur: { texts: string[]; ids: Set<string>; start: number; end: number } | null = null;

@@ -1,7 +1,7 @@
 'use client';
 import {
-  BarChart3, BookOpen, ClipboardCheck, GraduationCap, Grid3x3, Home, LogOut, MessageCircle, Mic, MoreHorizontal, Network, Plus,
-  Settings, Shield, Sprout, Sun, Users, type LucideIcon,
+  BarChart3, BookOpen, ClipboardCheck, Compass, GraduationCap, Grid3x3, Home, LogOut, MessageCircle, Mic, MoreHorizontal, Network, Plus,
+  Settings, Shield, Sprout, Sun, Users, LifeBuoy, type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
@@ -9,18 +9,20 @@ import { cn } from '@/lib/utils';
 import { NAV, isActive, splitForMobile } from '@/lib/nav';
 import type { Area } from '@/lib/auth/roles';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { launchTour, RoleTour } from './role-tour';
+import { SignOutForm } from './sign-out-form';
 
 const ICONS: Record<string, LucideIcon> = {
   BarChart3, BookOpen, ClipboardCheck, GraduationCap, Grid3x3, Home, MessageCircle, Mic, Network, Plus, Settings, Shield, Sprout, Sun, Users,
 };
 
-type Props = { area: Area; userName: string; centreName?: string | null; children: React.ReactNode };
+type Props = { area: Area; userName: string; centreName?: string | null; tourAutoStep?: number | null; /** Limit the menu to these pages (mentors). */ navOnly?: string[]; children: React.ReactNode };
 
 /** Bottom bar on phones, side rail on desktop. Icons are always labelled (PRD §9). */
-export function AppShell({ area, userName, centreName, children }: Props) {
+export function AppShell({ area, userName, centreName, tourAutoStep = null, navOnly, children }: Props) {
   const t = useTranslations();
   const pathname = usePathname();
-  const items = NAV[area];
+  const items = navOnly ? NAV[area].filter((it) => navOnly.includes(it.href)) : NAV[area];
   const { bar, more } = splitForMobile(items);
   // Leaders keep Settings in their menu; everyone else has the shared Preferences page.
   const prefsHref = area === 'leader' ? '/settings' : '/preferences';
@@ -48,6 +50,7 @@ export function AppShell({ area, userName, centreName, children }: Props) {
                 <li key={it.href}>
                   <Link
                     href={it.href}
+                    data-tour={it.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                       'flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-[background,box-shadow] duration-150',
@@ -66,11 +69,17 @@ export function AppShell({ area, userName, centreName, children }: Props) {
           <p className="font-medium">{userName}</p>
           {centreName && <p className="text-muted-foreground">{centreName}</p>}
           <Link href={prefsHref} className="mt-2 block min-h-9 text-muted-foreground hover:text-foreground">{t('nav.preferences')}</Link>
-          <form action="/auth/signout" method="post">
+          <Link href="/help" className="flex min-h-9 items-center gap-2 text-muted-foreground hover:text-foreground"><LifeBuoy aria-hidden className="size-4" /> {t('nav.help')}</Link>
+          {!navOnly && (
+            <button type="button" onClick={launchTour} className="inline-flex min-h-9 items-center gap-2 text-muted-foreground hover:text-foreground">
+              <Compass aria-hidden className="size-4" /> {t('tour.take')}
+            </button>
+          )}
+          <SignOutForm>
             <button className="inline-flex min-h-11 items-center gap-2 text-muted-foreground hover:text-foreground">
               <LogOut aria-hidden className="size-4" /> {t('auth.signOut')}
             </button>
-          </form>
+          </SignOutForm>
         </div>
       </aside>
 
@@ -90,6 +99,7 @@ export function AppShell({ area, userName, centreName, children }: Props) {
               <li key={it.href}>
                 <Link
                   href={it.href}
+                  data-tour={it.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn('flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium', active ? 'text-primary' : 'text-muted-foreground')}
                 >
@@ -104,7 +114,7 @@ export function AppShell({ area, userName, centreName, children }: Props) {
           {showMore && (
             <li>
               <Popover>
-                <PopoverTrigger className="flex min-h-16 w-full flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium text-muted-foreground">
+                <PopoverTrigger data-tour="more" className="flex min-h-16 w-full flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium text-muted-foreground">
                   <MoreHorizontal aria-hidden className="size-5" />
                   {t('nav.more')}
                 </PopoverTrigger>
@@ -122,17 +132,26 @@ export function AppShell({ area, userName, centreName, children }: Props) {
                       <Settings aria-hidden className="size-4" /> {t('nav.preferences')}
                     </Link>
                   )}
-                  <form action="/auth/signout" method="post">
+                  <Link href="/help" className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm hover:bg-muted">
+                    <LifeBuoy aria-hidden className="size-4" /> {t('nav.help')}
+                  </Link>
+                  {!navOnly && (
+                    <button type="button" onClick={launchTour} className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm hover:bg-muted">
+                      <Compass aria-hidden className="size-4" /> {t('tour.take')}
+                    </button>
+                  )}
+                  <SignOutForm>
                     <button className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm hover:bg-muted">
                       <LogOut aria-hidden className="size-4" /> {t('auth.signOut')}
                     </button>
-                  </form>
+                  </SignOutForm>
                 </PopoverContent>
               </Popover>
             </li>
           )}
         </ul>
       </nav>
+      {!navOnly && <RoleTour area={area} autoStep={tourAutoStep} />}
     </div>
   );
 }

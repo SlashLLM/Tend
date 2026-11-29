@@ -69,6 +69,24 @@ describe('coach guardrails', () => {
     expect(out.split(/\s+/).length).toBeLessThanOrEqual(121);
     expect((out.match(/\?/g) ?? []).length).toBe(1);
   });
+
+  it('postFilter keeps quoted phrases for the children as questions, and drops extra questions to the educator', () => {
+    const redact = makeRedactor([]);
+    const out = postFilter(
+      'Try saying, “I wonder what will happen next, what do you think?” and wait. Then ask “What makes you think that?” to go deeper. Which story are you reading this week? How did it go last time?',
+      redact,
+    );
+    expect(out).toContain('“I wonder what will happen next, what do you think?”');
+    expect(out).toContain('“What makes you think that?”');
+    expect(out).toContain('Which story are you reading this week?');
+    expect(out).not.toContain('How did it go last time');
+    expect(out).not.toMatch(/think that\.|last time\./);
+    const single = postFilter("Ask 'why did the bear hide?' and wait. Later try 'what else could it do?' too. Which child spoke first? It's fine.", redact);
+    expect(single).toContain("'why did the bear hide?'");
+    expect(single).toContain("'what else could it do?'");
+    expect(single).toContain('Which child spoke first?');
+    expect(single).toContain("It's fine.");
+  });
 });
 
 describe('offline coach', () => {

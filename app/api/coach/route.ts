@@ -9,6 +9,7 @@ import { makeRedactor } from '@/lib/pipeline/redact';
 import type { IndicatorDoc } from '@/lib/pipeline/types';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
+import { apiUser } from '@/lib/auth/api';
 
 const Body = z.object({ threadId: z.string().uuid().nullish(), message: z.string().trim().min(1).max(1500), goalId: z.string().uuid().nullish(), locale: z.string().max(8).nullish() });
 
@@ -24,10 +25,9 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'bad request' }, { status: 400 });
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'sign in' }, { status: 401 });
+  const auth = await apiUser(supabase);
+  if ('response' in auth) return auth.response;
+  const { user } = auth;
   const { data: me } = await supabase.from('educator_profile').select('org_id, centre_id').eq('user_id', user.id).maybeSingle();
   if (!me) return NextResponse.json({ error: 'Coach is for educators' }, { status: 403 });
   const admin = createAdminClient();

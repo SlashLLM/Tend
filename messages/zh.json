@@ -73,11 +73,13 @@
       "network": "网络",
       "registry": "框架库",
       "programmes": "课程项目",
-      "admin": "管理"
+      "admin": "管理",
+      "champions": "上手进度"
     },
     "main": "主导航",
     "more": "更多",
-    "preferences": "偏好设置"
+    "preferences": "偏好设置",
+    "help": "帮助"
   },
   "auth": {
     "title": "登录 Tend",
@@ -87,7 +89,12 @@
     "invalid": "电子邮件或密码不正确，请重试。",
     "forgot": "忘记密码？请联系您机构的 Tend 管理员重设。",
     "demo": "演示：登录为",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "ssoMicrosoft": "使用 Microsoft 登录",
+    "ssoGoogle": "使用 Google 登录",
+    "ssoNoAccount": "这个工作邮箱没有 Tend 帐户。请联系管理员为你添加。",
+    "ssoFailed": "登录失败，请再试一次。",
+    "signOutPending": "此设备上尚未上传的观察记录：{n} 项。退出登录将丢弃这些内容。仍要退出吗？"
   },
   "password": {
     "title": "更改密码",
@@ -150,7 +157,15 @@
     "review": "审阅",
     "settings": "设置",
     "today": "今天",
-    "changePassword": "更改密码"
+    "changePassword": "更改密码",
+    "onboarding": "欢迎",
+    "champions": "上手进度",
+    "summary": "发展摘要",
+    "frameworkUpdate": "更新框架",
+    "help": "帮助",
+    "practice": "练习室",
+    "mfa": "两步登录",
+    "mfaSetup": "设置两步登录"
   },
   "noAccess": {
     "title": "暂无访问权限",
@@ -179,12 +194,22 @@
       "approve_share": "批准并分享",
       "invite": "邀请",
       "password_change": "更改密码",
-      "password_reset": "重置密码"
+      "password_reset": "重置密码",
+      "media_deleted": "原始录音和照片已按时删除",
+      "export": "下载了个人资料",
+      "data_request_done": "更正申请已回复",
+      "data_request_declined": "更正申请已回复",
+      "settings_change": "设置已更改",
+      "consent_change": "同意书已更新",
+      "framework_activate": "框架版本已启用",
+      "mfa_off": "已关闭两步登录"
     },
     "entity": {
       "app_user": "账户",
       "observation": "观察",
-      "coach_thread": "教练对话"
+      "coach_thread": "教练对话",
+      "development_summary": "发展摘要",
+      "framework_version": "框架"
     }
   },
   "home": {
@@ -316,7 +341,8 @@
     "reviewOn": " · 复查日期 {date}",
     "versionConfirmed": "第 {v} 版 · 由你和中心领导确认",
     "reviseFailed": "无法开始修订",
-    "revise": "修订计划"
+    "revise": "修订计划",
+    "summaryLink": "发展摘要（另存为 PDF）"
   },
   "goal": {
     "dateline": "目标 · {name}",
@@ -391,7 +417,7 @@
     "dateline": "反思日志",
     "title": "反思",
     "subtitle": "默认私密。私密条目绝不会向你的中心领导或总部展示。",
-    "empty": "你的反思将显示在这里。",
+    "empty": "这里还没有内容。第一则反思写一句话就可以。",
     "private": "私密",
     "sharedWithLeader": "已与你的领导分享",
     "savedShared": "已保存并与你的领导分享",
@@ -400,7 +426,8 @@
     "placeholder": "你今天注意到了什么？",
     "share": "与我的中心领导分享",
     "delete": "删除反思",
-    "deleted": "已删除"
+    "deleted": "已删除",
+    "emptyAction": "写一则反思"
   },
   "learn": {
     "dateline": "学习路径",
@@ -425,7 +452,8 @@
     "addedPeer": "已添加。领导认可后，请在“我的成长”中邀请你的同事。",
     "added": "已添加——等待领导认可",
     "addFailed": "无法添加",
-    "add": "添加到我的计划"
+    "add": "添加到我的计划",
+    "noPlanAction": "前往我的成长"
   },
   "pathway": {
     "reason": {
@@ -459,7 +487,11 @@
     "timeSaved": "本学期节省的时间",
     "hours": "小时",
     "perWriteUp": "每份记录约 <b>{min} 分钟</b>，原先约 90 分钟。",
-    "allMetrics": "所有沙盒指标 →"
+    "allMetrics": "所有沙盒指标 →",
+    "toEndorse": "已在计划中加入 {n} 项学习",
+    "endorse": "认可",
+    "newReflections": "本周分享了 {n} 则反思",
+    "read": "阅读"
   },
   "reviewsList": {
     "title": "审阅",
@@ -472,7 +504,7 @@
     "title": "观察",
     "subtitle": "简短、聚焦的微观察。教育者选择关注点；你负责记录，Tend 负责起草。",
     "upcoming": "即将进行和进行中",
-    "nothing": "暂无安排。",
+    "nothing": "还没有安排观察。10 分钟的观察就足以开始。",
     "capturingNow": "正在记录",
     "focusChosen": "已选关注点",
     "waitingFocus": "等待选择关注点",
@@ -485,7 +517,9 @@
     "notYet": "尚未观察",
     "lastSeen": "{weeks} 周前观察到第 {level} 级",
     "noGoals": "还没有计划目标——记录你看到的内容即可。",
-    "lookFor": "观察要点"
+    "lookFor": "观察要点",
+    "nothingAction": "安排观察",
+    "practiceLink": "先练习（无真实资料）"
   },
   "schedule": {
     "defaultTitle": "讲故事时间",
@@ -511,7 +545,8 @@
       "note": "笔记",
       "moment": "时刻",
       "video": "视频",
-      "item": "记录项"
+      "item": "记录项",
+      "ambient_chunk": "课堂音频片段"
     },
     "itemFailed": "有一个{kind}无法保存。请重新添加。",
     "startFailed": "无法开始",
@@ -538,7 +573,22 @@
     "recordDictation": "录制口述",
     "markMoment": "标记时刻",
     "drafting": "正在保存并起草……",
-    "end": "结束观察"
+    "end": "结束观察",
+    "endQueued": "没有网络。所有内容已保存在这部手机上。恢复网络后，Tend 会自动上传并完成这次观察。你可以让这个页面保持打开。",
+    "addVideo": "添加短视频（最长 {s} 秒）",
+    "videoBlurring": "正在模糊视频中的脸部…… {pct}%",
+    "videoBlurred": "视频 · 已在本机模糊脸部",
+    "videoBlurredAll": "视频 · 整个画面已模糊（无法检测脸部）",
+    "videoSaved": "视频已保存，脸部已模糊",
+    "videoTooLong": "请将视频控制在 {s} 秒以内。",
+    "videoFailed": "无法读取此视频。请改用照片或笔记。",
+    "endWaiting": "等待网络……",
+    "audioMode": "录制内容",
+    "modeDictation": "我的口述",
+    "modeAmbient": "课堂声音",
+    "ambientConsent": "本班已有家长同意录制课堂音频。",
+    "recordAmbient": "录制课堂声音",
+    "pauseAmbient": "暂停录制课堂声音"
   },
   "reviewPage": {
     "back": "审阅",
@@ -635,7 +685,27 @@
     "chooseIndicator": "选择指标……",
     "level": "级别",
     "glowOrGrow": "亮点或成长点",
-    "add": "添加"
+    "add": "添加",
+    "videoAlt": "短视频，脸部已模糊",
+    "queueLabel": "待审阅的草稿",
+    "queuePos": "第 {n} 份草稿，共 {total} 份",
+    "prevDraft": "上一份",
+    "nextDraft": "下一份",
+    "shortcuts": "快捷键",
+    "shortcutsTitle": "键盘快捷键",
+    "shortcutsHint": "用于连续审阅多份草稿。输入文字时不会触发。",
+    "key": {
+      "j": "下一份草稿",
+      "k": "上一份草稿",
+      "a": "批准并分享（会先确认），然后进入下一份",
+      "q": "显示这些快捷键"
+    },
+    "confirmTitle": "要与 {name} 分享这些成长笔记吗？",
+    "confirmBody": "{name} 会收到通知，并在阅读前先进行反思。",
+    "cancel": "取消",
+    "handToLeader": "交给中心领导批准",
+    "handedOver": "已交给中心领导",
+    "valuesLens": "Agape TRUE 价值观"
   },
   "pipeline": {
     "transcribe": "正在转录",
@@ -689,7 +759,10 @@
     "strengths": "强项：",
     "growing": "成长中：",
     "reflects": "“反映了我的成长领域”：{answer}",
-    "timeline": "观察时间线"
+    "timeline": "观察时间线",
+    "sharedReflections": "分享的反思",
+    "noSharedReflections": "{name} 尚未分享任何日志。私人记录绝不会显示在这里。",
+    "summaryLink": "发展摘要"
   },
   "digest": {
     "title": "教练对话主题",
@@ -698,7 +771,19 @@
     "askedAbout": "询问了：{list}",
     "banner": "教育者会看到提示，说明你可以查看他们聊天的主题。",
     "goalTheme": "目标 {code}",
-    "wellbeing": "身心健康——请温和地关心一下"
+    "wellbeing": "身心健康——请温和地关心一下",
+    "details": "对话详情",
+    "detailsLogged": "打开对话会被记录，{name} 可在“谁查阅过您的记录”中看到。",
+    "noThreads": "还没有教练对话。",
+    "messages": "{n} 条信息",
+    "open": "打开",
+    "coach": "教练",
+    "conversationOf": "{date} 的对话",
+    "confirmTitle": "打开这段对话？",
+    "confirmBody": "{name} 会看到您打开过。一般来说，摘要主题已足够用来关心对方。",
+    "confirmOpen": "打开并记录",
+    "cancel": "取消",
+    "detailFailed": "无法打开对话详情。"
   },
   "proposed": {
     "title": "提议的学习内容",
@@ -789,6 +874,14 @@
         "label": "自主使用",
         "how": "过去 21 天内进行过反思、回应或记录策略的教育者比例。"
       }
+    },
+    "adoptionDetail": {
+      "label": "使用详情",
+      "tour": "完成导览",
+      "firstEducator": "首次行动 · 教师",
+      "firstLeader": "首次行动 · 领导",
+      "week3": "第 3 周有使用",
+      "days": "{n} 天"
     }
   },
   "network": {
@@ -799,7 +892,8 @@
     "centre": "中心",
     "cell": "{centre}，{sub}：{total} 位教育者中有 {n} 位在成长",
     "none": "目前还没有拥有 5 位或以上教育者的中心。",
-    "metrics": "网络沙盒指标"
+    "metrics": "网络沙盒指标",
+    "noneAction": "查看上手进度"
   },
   "registry": {
     "dateline": "框架即数据",
@@ -815,7 +909,8 @@
     },
     "pilotNote": "上传 → 比较 → 重新映射 → 启用功能将在试点阶段（P1）推出。",
     "tagCount": "有 {n} 个证据标签引用此版本。",
-    "lookFors": "观察要点：{list}"
+    "lookFors": "观察要点：{list}",
+    "uploadNew": "上传新版本"
   },
   "programmes": {
     "dateline": "目录",
@@ -875,7 +970,9 @@
     "lowest": "最低级别",
     "to": "至",
     "highest": "最高级别",
-    "savePublish": "保存并发布"
+    "savePublish": "保存并发布",
+    "seeLive": "查看已上线课程",
+    "seeReview": "查看待审核课程"
   },
   "role": {
     "educator": "教育者",
@@ -932,7 +1029,8 @@
     "youConfirmed": "你已确认",
     "confirm": "确认此计划",
     "lineConfirmed": "已确认",
-    "lineNotYet": "尚未确认"
+    "lineNotYet": "尚未确认",
+    "coEditing": "{names} 也打开了这个计划——保存的更改会同步显示在这里。"
   },
   "action": {
     "yourColleague": "你的同事",
@@ -994,5 +1092,429 @@
     "selfRating": "你的自评",
     "seenAtLegend": "观察到（观察记录）",
     "aim": "目标：第 {level} 级"
+  },
+  "onboarding": {
+    "stepOf": "第 {n} 步，共 {total} 步",
+    "slideOf": "{n} / {total}",
+    "back": "返回",
+    "continue": "继续",
+    "saveFailed": "未能保存，请再试一次。",
+    "languageTitle": "{name}，欢迎使用 Tend",
+    "languageBody": "您想使用哪种语言？",
+    "languageLater": "您可以随时在“偏好设置”中更改。",
+    "sizeTitle": "选择舒适的字体大小",
+    "sizeBody": "选择在这个屏幕上最容易阅读的大小。",
+    "sizeSample": "观察到第 2 级 · 下一步：尝试第 3 级。您的成长笔记会是这个样子。",
+    "introTitle": "成长，而不是评分",
+    "introBody": "用一分钟了解 Tend 如何运作。",
+    "skipIntro": "跳过介绍",
+    "slides": {
+      "growth": {
+        "title": "观察是为了帮助您成长",
+        "body": "Tend 用于专业发展，不用于考核。没有分数、平均值，也不会与同事比较。您会看到某项做法在哪个层级被观察到，以及下一步可以尝试什么。"
+      },
+      "focus": {
+        "title": "由您选择重点",
+        "body": "每次观察前，您可以从自己的目标中选择想获得反馈的方面。"
+      },
+      "reflect": {
+        "title": "您先反思",
+        "body": "AI 协助园长撰写笔记，园长会在您看到之前检查并批准每一句话。阅读之前，您先分享自己的感受，然后表示同意或补充说明。"
+      },
+      "next": {
+        "title": "一个属于您的下一步",
+        "body": "每次观察都会以一个实用的下一步结束，还有明天就能尝试的建议，以及随时可以请教的教练。"
+      }
+    },
+    "roleTitle": "这是您吗？",
+    "roleBody": "您将以{role}身份加入 Tend。",
+    "roleBodyCentre": "您将以{role}身份加入 Tend，所属中心：{centre}。",
+    "roleWrong": "信息不对？请联系您的 Tend 管理员更改。您仍可以继续。",
+    "roleConfirm": "是的，是我",
+    "noticeTitle": "Tend 如何使用 AI 和您的资料",
+    "noticeUpdatedTitle": "Tend 使用 AI 和资料的方式已更新",
+    "noticeBody": "开始之前请先阅读以下内容。",
+    "notice": {
+      "purpose": "Tend 使用 AI 转录观察笔记、将其对应到优质教学工具（QTT），并起草成长笔记和指导建议。仅用于专业发展，不用于考核。",
+      "gate": "所有由 AI 撰写的内容，都必须经园长检查并批准后，才会发送给教师。",
+      "private": "私人反思绝不会给园长看。园长只看到教练对话的主题；如查看更多细节，会被记录。",
+      "access": "您可以在“偏好设置”中查看谁查阅过您的记录。",
+      "children": "照片上传前，儿童的脸部会先在设备上模糊处理；成长笔记中的儿童名字会被替换为“儿童 A”。",
+      "storage": "您的资料储存在新加坡。"
+    },
+    "noticeAck": "我已阅读 Tend 如何使用 AI 和我的资料。",
+    "finish": "开始使用 Tend"
+  },
+  "tour": {
+    "take": "导览",
+    "stepOf": "导览 · {n} / {total}",
+    "next": "下一步",
+    "back": "返回",
+    "skip": "跳过导览",
+    "finish": "知道了",
+    "educator": {
+      "home": {
+        "title": "首页",
+        "body": "园长发来的新成长笔记会出现在这里，还有今天的“明天试试”建议。"
+      },
+      "growth": {
+        "title": "我的成长",
+        "body": "您的计划：最多 3 个目标、每个目标最近被观察到的层级，以及相关证据。"
+      },
+      "reflect": {
+        "title": "反思",
+        "body": "记录一堂课的感受。由您决定每条记录是私人还是分享；私人记录绝不会给园长看。"
+      },
+      "coach": {
+        "title": "教练",
+        "body": "随时用文字或语音请教。回答会参考您自己的目标和已批准的笔记。"
+      },
+      "learn": {
+        "title": "学习",
+        "body": "每个目标的成长途径：可观摩的同事、内部活动和课程，并说明适合您的原因。"
+      }
+    },
+    "leader": {
+      "today": {
+        "title": "今天",
+        "body": "需要您处理的事项：待审阅的草稿、待进行的回顾面谈、逾期的观察、新分享的反思和待认可的计划项目。"
+      },
+      "observe": {
+        "title": "观察",
+        "body": "安排观察、阅读观察前简报，然后一键记录：口述、笔记、照片和★时刻。"
+      },
+      "reviews": {
+        "title": "审阅",
+        "body": "对照证据检查 AI 草稿。在您批准并分享之前，任何内容都不会发送给教师。"
+      },
+      "educators": {
+        "title": "教师",
+        "body": "在一页中查看每位教师的计划、证据时间线和长期成长。"
+      },
+      "insights": {
+        "title": "中心洞察",
+        "body": "全中心共同的成长领域和盲点，以及学习小组组建工具。"
+      }
+    },
+    "hq": {
+      "network": {
+        "title": "网络",
+        "body": "跨中心的成长领域。少于 5 人的小组会被隐藏。"
+      },
+      "registry": {
+        "title": "框架库",
+        "body": "Tend 使用的 QTT 指标、技能和价值观，以版本化数据储存。"
+      },
+      "programmes": {
+        "title": "课程项目",
+        "body": "课程目录：检查新课程及其关联的指标。"
+      }
+    },
+    "admin": {
+      "admin": {
+        "title": "管理",
+        "body": "创建帐户、重设密码并查看审计日志。"
+      },
+      "registry": {
+        "title": "框架库",
+        "body": "Tend 使用的 QTT 指标、技能和价值观，以版本化数据储存。"
+      },
+      "programmes": {
+        "title": "课程项目",
+        "body": "课程目录：检查新课程及其关联的指标。"
+      }
+    }
+  },
+  "voice": {
+    "speak": "语音输入",
+    "start": "用说话代替打字（最长 {s} 秒）",
+    "stop": "停止录音",
+    "stopShort": "停止",
+    "recording": "录音中…… {s} / {max} 秒",
+    "transcribing": "正在把你说的话转成文字……",
+    "heardNothing": "没有听到声音。请靠近麦克风再试一次。",
+    "failed": "无法把语音转成文字，请改用打字。",
+    "micUnavailable": "无法使用麦克风。请检查浏览器权限。"
+  },
+  "history": {
+    "title": "计划历史",
+    "version": "第 {v} 版",
+    "status": {
+      "draft": "草稿",
+      "active": "当前",
+      "superseded": "较早版本"
+    },
+    "created": "{date} 创建",
+    "youConfirmed": "你于 {date} 确认",
+    "youNotYet": "你尚未确认",
+    "educatorConfirmed": "教师于 {date} 确认",
+    "educatorNotYet": "教师尚未确认",
+    "leaderConfirmed": "{name} 于 {date} 确认",
+    "leaderNotYet": "中心领导尚未确认",
+    "leader": "中心领导",
+    "changes": "与上一版相比的变化",
+    "noChanges": "目标没有变化（行动或日期可能有调整）。",
+    "added": "新增 {code} {name}，目标第 {level} 级",
+    "removed": "移除 {code} {name}",
+    "target": "{code}：目标从第 {from} 级调整为第 {to} 级",
+    "seen": "{code}：现在观察到第 {level} 级",
+    "seenCleared": "{code}：尚未观察到级别",
+    "goals": "此版本的目标",
+    "goalLine": "观察到第 {seen} 级 · 目标第 {target} 级",
+    "goalLineNew": "尚未观察 · 目标第 {target} 级"
+  },
+  "yourData": {
+    "title": "你的资料",
+    "exportHint": "以一个文件下载 Tend 保存的、你有权查看的所有资料。不包括原始录音和照片。",
+    "download": "下载我的资料",
+    "correctionLabel": "申请更正",
+    "correctionHint": "告诉我们哪里有误、在什么位置。管理员会回复，你会收到通知。",
+    "send": "发送申请",
+    "sent": "申请已发送",
+    "failed": "无法发送，请再试一次。",
+    "yourRequests": "你的更正申请",
+    "status": {
+      "open": "等待回复",
+      "done": "已更正",
+      "declined": "未更改"
+    },
+    "answer": "回复：{text}",
+    "adminTitle": "更正申请",
+    "noneOpen": "没有待处理的申请。",
+    "answerFor": "给 {name} 的回复",
+    "answerPlaceholder": "更改了什么，或为何不更改",
+    "markDone": "已更正",
+    "decline": "不更改",
+    "resolved": "已回复"
+  },
+  "champions": {
+    "dateline": "推广大使",
+    "title": "上手进度",
+    "subtitle": "各中心使用 Tend 的进展，方便推广大使知道该在哪里提供帮助。只显示人数。",
+    "none": "还没有中心。",
+    "centre": "中心",
+    "people": "人数",
+    "of": "{n} / {total}",
+    "step": {
+      "onboarded": "已登录并完成设置",
+      "toured": "完成导览",
+      "lna_done": "完成需求分析",
+      "plan_active": "计划已确认",
+      "observed": "已收到成长笔记",
+      "active_21d": "最近 3 周有使用"
+    },
+    "howCounted": "“有使用”指过去 21 天内有反思、回应、记录尝试的策略或进行观察。"
+  },
+  "blindHint": {
+    "title": "一个温馨提示，只给你看",
+    "private": "只有你能看到。它比较你在需求分析中的自我评价，与已分享的成长笔记中观察到的情况。",
+    "underrating": "{area}：你可能比自己想的做得更好。你给自己评第 {self} 级，而观察到的是第 {seen} 级。",
+    "overrating": "{area}：你认为自己在第 {self} 级；目前观察到的是第 {seen} 级。下次可以把它选为观察重点，让领导留意。",
+    "askCoach": "和教练聊聊"
+  },
+  "summary": {
+    "back": "我的成长",
+    "backLeader": "教师 360",
+    "savePdf": "另存为 PDF",
+    "shareLabel": "与我的中心领导分享此摘要",
+    "shareHint": "默认不分享。你可以随时停止分享；领导每次打开，你都会在“谁查看了你的记录”中看到。",
+    "nowShared": "已与中心领导分享",
+    "nowPrivate": "已停止分享",
+    "shareFailed": "无法更改分享设置",
+    "notShared": "这位教师尚未分享发展摘要。",
+    "dateline": "发展摘要 · {date}",
+    "title": "{name}",
+    "years": "幼教经验 {n} 年",
+    "goals": "成长目标",
+    "noPlan": "还没有已确认的计划。",
+    "seenAt": "观察到第 {level} 级",
+    "notYet": "尚未观察",
+    "aiming": "目标第 {level} 级",
+    "moved": "{weeks} 周内从第 {from} 级到第 {to} 级",
+    "moments": "{n} 个观察片段",
+    "skill": "技能框架：{skill}",
+    "done": "已完成",
+    "facts": "概览",
+    "sharedNotes": "已分享 {n} 份成长笔记",
+    "cpd": "本年度 CPD {n} 小时（ECDA 建议 20 小时）",
+    "planVersion": "计划第 {v} 版，已与中心领导确认",
+    "lna": "来自需求分析",
+    "strengths": "强项：",
+    "growing": "成长中：",
+    "footer": "仅用于专业发展，不用于考核。级别描述的是观察到的做法，不是分数。"
+  },
+  "nudge": {
+    "label": "温馨提醒",
+    "question": "你试过“{title}”了吗？",
+    "tried": "试过了",
+    "notYet": "还没有",
+    "logged": "已记录为尝试过。做得好！",
+    "noWorries": "没关系，等你准备好时它还在。",
+    "failed": "无法保存，请再试一次。"
+  },
+  "pdPlan": {
+    "title": "中心专业发展计划",
+    "subtitle": "汇总教师加入计划的学习项目，方便预订集体名额和规划预算。",
+    "none": "教师的计划中还没有课程或活动。",
+    "exportCsv": "导出 CSV",
+    "course": "课程或活动",
+    "educators": "教师",
+    "status": "状态",
+    "statusLine": "已认可 {endorsed} · 待认可 {proposed} · 已完成 {done}",
+    "hours": "小时",
+    "fee": "费用",
+    "free": "免费",
+    "funded": "（有资助）",
+    "nextRun": "下一期",
+    "total": "待参加人员合计",
+    "unmet": "尚无学习活动的成长目标——可以考虑集体课程：",
+    "people": "{n} 位教师"
+  },
+  "centreSettings": {
+    "centreTitle": "中心选项",
+    "trueLens": "Agape TRUE 价值观视角",
+    "trueLensHint": "同时用信任、坚韧、团结和赋能标记证据。只在审阅时向你显示，不会改变 QTT 级别。",
+    "deleteNow": "成长笔记一经批准即删除原始录音、照片和视频",
+    "deleteNowHint": "否则会在批准 14 天后删除。成长笔记和证据文字会保留。",
+    "consentTitle": "家长同意书记录",
+    "consentHint": "记录每个班级家长同意的内容。只有开启后，才能录制课堂环境音频。",
+    "class": "班级",
+    "media": "照片和视频",
+    "ambient": "课堂音频",
+    "mediaFor": "{name} 的照片和视频同意",
+    "ambientFor": "{name} 的课堂音频同意",
+    "mentorTitle": "导师",
+    "mentorHint": "导师只能观察你勾选的教师。他们的草稿会交给你批准。",
+    "mentorMay": "{name} 可以观察",
+    "noMentors": "本中心没有导师。管理员可以添加。",
+    "saved": "已保存",
+    "failed": "无法保存"
+  },
+  "frameworkUpdate": {
+    "back": "框架库",
+    "dateline": "框架库",
+    "title": "更新框架",
+    "subtitle": "上传新版本，查看变化及影响，批准重新对应，然后启用。无需修改代码。",
+    "step1": "1 · 上传",
+    "formatHint": "一个 JSON 文件：框架代码、版本及指标列表（代码、名称、领域、子领域、级别描述、观察要点）。",
+    "chooseFile": "选择文件",
+    "sample": "试用 {name} 的示例更新（模拟）",
+    "jsonLabel": "框架 JSON",
+    "compare": "与当前版本比较",
+    "step2": "2 · {name} 的变化：v{from} → v{to}",
+    "unchanged": "{n} 个指标没有变化。",
+    "noChanges": "没有变化。",
+    "kind": {
+      "added": "新增",
+      "removed": "移除",
+      "renamed": "改名",
+      "moved": "移动",
+      "descriptors": "描述已更改"
+    },
+    "renamedLine": "“{from}” → “{to}”",
+    "movedLine": "子领域 {from} → {to}",
+    "usedBy": "被 {tags} 个标签和 {goals} 个当前目标使用",
+    "step3": "3 · 重新对应已移除的指标",
+    "mapHint": "使用已移除指标的当前及草稿计划，会转到你所选的指标。建议基于名称相似度。",
+    "nothingToMap": "没有指标被移除，无需重新对应。",
+    "keepOld": "保留在旧版本",
+    "step4": "4 · 批准并启用",
+    "impact": "这将调整 {goals} 个当前或草稿计划目标，并更新 {courses} 个课程关联。{tags} 个过往标签保留在原版本。",
+    "keepsVersion": "过往的成长笔记和标签始终显示制作时的框架版本。",
+    "sharedWarning": "此框架由所有使用 Tend 的机构共享。启用后会更改所有人的当前版本。",
+    "ack": "我已检查第 {to} 版的变化和重新对应。",
+    "activate": "启用第 {to} 版",
+    "activated": "第 {to} 版已启用。已调整 {goals} 个计划目标。"
+  },
+  "help": {
+    "dateline": "帮助",
+    "title": "需要什么帮助？",
+    "subtitle": "用自己的话提问。答案来自 Tend 使用指南，并附有相关页面的链接。",
+    "askLabel": "你的问题",
+    "placeholder": "例如：怎样把我的计划另存为 PDF？",
+    "ask": "提问",
+    "notFound": "指南暂未涵盖这个问题。请换个说法，或询问中心领导或 Tend 推广大使。",
+    "fromGuide": "来自使用指南",
+    "go": "前往",
+    "tour": "重新导览",
+    "suggest": {
+      "educator": {
+        "1": "怎样把我的计划另存为 PDF？",
+        "2": "谁能看到我和教练的对话？",
+        "3": "怎样选择观察的重点？"
+      },
+      "leader": {
+        "1": "录制时没有网络怎么办？",
+        "2": "审阅草稿的键盘快捷键",
+        "3": "怎样设置导师可以观察哪些教师？"
+      },
+      "hq": {
+        "1": "怎样上传新的框架版本？",
+        "2": "在哪里查看上手进度？",
+        "3": "原始媒体如何删除？"
+      },
+      "admin": {
+        "1": "怎样回复更正申请？",
+        "2": "怎样上传新的框架版本？",
+        "3": "在哪里查看上手进度？"
+      }
+    }
+  },
+  "practice": {
+    "back": "观察",
+    "dateline": "练习室",
+    "title": "完整试一次观察",
+    "subtitle": "虚构的 K1 讲故事时间和虚构的教师。在这里的任何操作都不会被保存或分享。",
+    "captureTip": "播放示例口述，或输入你看到的情况。在重要时刻点击 ★。然后点击结束，看看 Tend 会起草什么。",
+    "playSample": "播放示例口述",
+    "moment": "★ 时刻",
+    "momentLine": "★ 已标记时刻",
+    "noteLabel": "练习笔记",
+    "notePlaceholder": "例如：她问熊为什么躲起来，然后等待",
+    "add": "添加",
+    "transcript": "练习记录",
+    "empty": "你的笔记会显示在这里。",
+    "end": "结束并查看草稿",
+    "failed": "无法运行练习，请再试一次。",
+    "reviewTip": "这就是真实审阅的样子。在其他步骤之前，虚构儿童的名字已被替换为“儿童 A/B” {n} 次。",
+    "evidence": "证据 · {n} 个片段",
+    "glow": "亮点",
+    "grow": "成长点",
+    "tagTip": "每个片段都会标上 QTT 指标、级别和信心度。虚线标签为“可能”（低于 55%），在真实审阅中默认不勾选。",
+    "draft": "草稿",
+    "glows": "亮点",
+    "grows": "成长点",
+    "next": "下一步",
+    "cards": "指导卡",
+    "citeTip": "#编号表示每句话依据的片段；没有证据的句子会被删除。",
+    "toneTip": "语气守护改写了 {n} 处带评判的措辞。",
+    "offline": "（离线起草，未使用 AI 密钥。）",
+    "approveTip": "在真实审阅中，你现在会修改、检查标签，然后批准并分享——在你批准前，教师看不到任何内容。这里没有保存任何东西。",
+    "again": "再练习一次"
+  },
+  "mfa": {
+    "title": "两步登录",
+    "isOn": "已开启。输入密码后，还需输入身份验证器应用中的验证码。",
+    "isOff": "未开启。开启后可加强保护：输入密码后，还需输入手机应用中的验证码。",
+    "requiredHint": "你的角色需要两步登录。请设置身份验证器应用（例如 Microsoft Authenticator 或 Google Authenticator）后继续。",
+    "setupHint": "使用手机上的身份验证器应用，例如 Microsoft Authenticator 或 Google Authenticator。",
+    "setUp": "设置两步登录",
+    "setupTitle": "设置两步登录",
+    "preparing": "准备中……",
+    "qrAlt": "用身份验证器应用扫描的二维码",
+    "orType": "用应用扫描二维码，或输入此密钥：",
+    "secretLabel": "设置密钥",
+    "codeLabel": "应用中的 6 位验证码",
+    "turnOn": "开启",
+    "verify": "继续",
+    "verifyTitle": "输入验证码",
+    "verifyHint": "打开身份验证器应用，输入 Tend 的 6 位验证码。",
+    "wrongCode": "验证码无效。请检查手机时间，并使用最新的验证码。",
+    "noFactor": "此帐户未设置身份验证器应用。请联系管理员。",
+    "enrolFailed": "无法开始设置，请再试一次。",
+    "notNow": "暂不设置",
+    "turnOff": "关闭",
+    "turnedOff": "已关闭两步登录",
+    "turnOffFailed": "无法关闭"
   }
 }

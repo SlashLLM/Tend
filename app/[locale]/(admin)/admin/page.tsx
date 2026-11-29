@@ -5,6 +5,7 @@ import { getSession } from '@/lib/auth/session';
 import { createClient } from '@/lib/supabase/server';
 import { InviteForm } from './invite-form';
 import { ResetPasswordButton } from './reset-password-button';
+import { DataRequests } from './data-requests';
 import { pageTitle } from '@/lib/i18n/meta';
 
 export const generateMetadata = pageTitle('admin');
@@ -19,10 +20,12 @@ export default async function AdminPage() {
   const roleName = (r: string) => (tr.has(r) ? tr(r) : r);
   const label = (group: 'action' | 'entity', v: string) => (ta.has(`${group}.${v}`) ? ta(`${group}.${v}`) : v.replace(/_/g, ' '));
   const me = (await getSession())?.userId;
-  const [{ data: users }, { data: centres }, { data: audit }] = await Promise.all([
+  const td = await getTranslations('yourData');
+  const [{ data: users }, { data: centres }, { data: audit }, { data: requests }] = await Promise.all([
     supabase.from('app_user').select('id, full_name, email, locale, memberships:membership!membership_user_id_fkey(role, centre:centre_id(name))').order('full_name'),
     supabase.from('centre').select('id, name').order('name'),
     supabase.from('audit_log').select('id, action, entity, created_at, actor_id, subject_user_id').order('created_at', { ascending: false }).limit(25),
+    supabase.from('data_request').select('id, user_id, kind, body, created_at').eq('status', 'open').order('created_at'),
   ]);
   const people = (users ?? []) as unknown as { id: string; full_name: string; email: string; locale: string; memberships: { role: string; centre: { name: string } | null }[] }[];
   const nameOf = (id: string | null) => people.find((u) => u.id === id)?.full_name ?? '—';
@@ -62,6 +65,10 @@ export default async function AdminPage() {
           <section aria-labelledby="invite">
             <SectionTitle id="invite">{t('invite')}</SectionTitle>
             <InviteForm centres={centres ?? []} />
+          </section>
+          <section aria-labelledby="data-requests" className="tend-card p-5">
+            <SectionTitle id="data-requests" count={(requests ?? []).length}>{td('adminTitle')}</SectionTitle>
+            <DataRequests items={(requests ?? []).map((q) => ({ id: q.id, who: nameOf(q.user_id), kind: q.kind, body: q.body, created: format.dateTime(new Date(q.created_at), { day: 'numeric', month: 'short' }) }))} />
           </section>
           <section aria-labelledby="audit" className="tend-card p-5">
             <SectionTitle id="audit">{t('accessLog')}</SectionTitle>

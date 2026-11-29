@@ -113,7 +113,7 @@ export async function regenerate(obsId: string) {
   if (!o || !['ai_draft', 'in_review'].includes(o.status)) throw new Error('Only a draft can be regenerated');
   await admin.from('observation').update({ status: 'processing', pipeline_step: 'queued' }).eq('id', obsId);
   after(async () => {
-    await processObservation(createAdminClient(), obsId);
+    await processObservation(createAdminClient(), obsId, { retranscribe: false });
   });
   revalidatePath('/', 'layout');
 }
@@ -132,6 +132,15 @@ export async function completeDebrief(obsId: string, notes: string, actions: { g
   const acts = z.array(z.object({ goal_id: uuid, description: z.string().trim().min(3).max(300) })).max(5).parse(actions);
   const supabase = await createClient();
   const { error } = await supabase.rpc('complete_debrief', { p_obs: obsId, p_notes: text, p_actions: acts, p_agenda: agenda ?? null });
+  if (error) throw new Error(error.message);
+  revalidatePath('/', 'layout');
+}
+
+/** A mentor (observer without approval rights) hands the draft to the centre's leaders, who approve and share it. */
+export async function handToLeader(obsId: string) {
+  uuid.parse(obsId);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('hand_to_leader', { p_obs: obsId, p_note: null });
   if (error) throw new Error(error.message);
   revalidatePath('/', 'layout');
 }

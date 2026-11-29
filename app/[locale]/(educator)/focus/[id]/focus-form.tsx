@@ -1,23 +1,24 @@
 'use client';
 import { Check, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
-import { useRouter } from '@/i18n/navigation';
+import { useNavigateAfterAction } from '@/lib/use-navigate-after-action';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { LevelStones } from '@/components/tend/level-stones';
 import { cn } from '@/lib/utils';
 import { setFocus } from '@/app/actions/observation';
+import { useBusy } from '@/lib/use-busy';
 
 type Goal = { id: string; code: string; name: string; current: number | null; target: number };
 
 export function FocusForm({ obsId, goals, initial, initialNote }: { obsId: string; goals: Goal[]; initial: string[]; initialNote: string }) {
-  const router = useRouter();
   const [picked, setPicked] = useState<string[]>(initial);
   const [note, setNote] = useState(initialNote);
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
+  const { go } = useNavigateAfterAction(pending);
   const t = useTranslations('focus');
   const tc = useTranslations('common');
 
@@ -33,7 +34,7 @@ export function FocusForm({ obsId, goals, initial, initialNote }: { obsId: strin
           try {
             await setFocus(obsId, picked, note);
             toast.success(t('saved'));
-            router.push('/home');
+            go('/home');
           } catch (err) {
             console.error(err);
             toast.error(tc('couldNotSave'));

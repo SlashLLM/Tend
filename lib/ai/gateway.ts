@@ -62,7 +62,7 @@ function usageOf(u: SdkUsage): Usage {
 
 export function createGateway(deps: GatewayDeps) {
   const now = deps.now ?? (() => Date.now());
-  const provider = deps.provider ?? 'openai';
+  const provider = deps.provider ?? 'google-vertex';
   const region = deps.region ?? null;
 
   async function log(r: { task: Task; model: string; promptVersion: string; started: number; ctx?: CallContext; ok: boolean; error?: string | null; usage: Usage }) {

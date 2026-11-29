@@ -11,12 +11,16 @@ import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/server';
 import { CreateGroup } from './create-group';
 import { pageTitle } from '@/lib/i18n/meta';
+import { CentrePdPlan } from '@/components/insights/pd-plan';
+import { redirect as goTo } from 'next/navigation';
+import { isMentorOnly } from '@/lib/auth/roles';
 
 export const generateMetadata = pageTitle('insights');
 
 const LEVEL_CLASS = ['bg-card', 'bg-primary/15', 'bg-primary/40', 'bg-primary text-primary-foreground'];
 
 export default async function InsightsPage({ searchParams }: { searchParams: Promise<{ sd?: string }> }) {
+  if (isMentorOnly((await getSession())!.memberships)) goTo('/observe');
   const { sd } = await searchParams;
   const locale = await getLocale();
   const t = await getTranslations('insights');
@@ -156,6 +160,7 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
           )}
         </section>
       </div>
+      <CentrePdPlan supabase={supabase} centreId={centreId} />
     </>
   );
 }

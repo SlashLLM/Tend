@@ -1,13 +1,14 @@
 'use client';
 import { HandHelping, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useRouter } from '@/i18n/navigation';
+import { useNavigateAfterAction } from '@/lib/use-navigate-after-action';
 import { resolveObservationRequest, scheduleObservation } from '@/app/actions/observation';
+import { useBusy } from '@/lib/use-busy';
 
 /** Local datetime-input value → ISO with the Singapore offset. */
 export function sgtToIso(local: string) {
@@ -17,9 +18,9 @@ export function sgtToIso(local: string) {
 export type OpenRequest = { id: string; educatorId: string; educatorName: string; note: string | null };
 
 export function ScheduleForm({ educators, classes, request }: { educators: { id: string; name: string }[]; classes: { id: string; name: string }[]; request?: OpenRequest | null }) {
-  const router = useRouter();
   const t = useTranslations('schedule');
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
+  const { go } = useNavigateAfterAction(pending);
   const [educatorId, setEducatorId] = useState(request?.educatorId ?? '');
   const [classId, setClassId] = useState('');
   const [when, setWhen] = useState('');
@@ -37,7 +38,7 @@ export function ScheduleForm({ educators, classes, request }: { educators: { id:
             toast.success(request ? t('scheduledFor', { name: request.educatorName }) : t('scheduled'));
             setEducatorId('');
             setWhen('');
-            if (request) router.replace('/observe');
+            if (request) go('/observe', { replace: true });
           } catch (err) {
             console.error(err);
             toast.error(t('failed'));
@@ -56,7 +57,7 @@ export function ScheduleForm({ educators, classes, request }: { educators: { id:
                 try {
                   await resolveObservationRequest(request.id, 'decline');
                   toast.success(t('declined', { name: request.educatorName }));
-                  router.replace('/observe');
+                  go('/observe', { replace: true });
                 } catch (err) {
                   console.error(err);
                   toast.error(t('declineFailed'));

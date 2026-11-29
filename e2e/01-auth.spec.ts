@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { axe, expectNoHorizontalScroll, signInAs } from './helpers';
 
 test.describe('Day 1 · sign-in, roles, shell', () => {

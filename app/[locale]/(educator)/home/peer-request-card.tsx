@@ -2,13 +2,14 @@
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { fromSgInput, sgDate, toSgInput } from '@/lib/format';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { respondPeerObservation } from '@/app/actions/peer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Letter, LetterTitle } from '@/components/home/letter';
+import { useBusy } from '@/lib/use-busy';
 
 
 export type IncomingPeerRequest = {
@@ -23,7 +24,7 @@ export type IncomingPeerRequest = {
 
 /** A colleague asks to watch you for 15 minutes: accept with a time, or decline (no reason needed). */
 export function PeerRequestCard({ req, index = 0 }: { req: IncomingPeerRequest; index?: number }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('peerRequest');
   const tc = useTranslations('common');
   const th = useTranslations('home');

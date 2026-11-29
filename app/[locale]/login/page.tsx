@@ -6,10 +6,12 @@ import { supabaseConfigured } from '@/lib/supabase/env';
 import { SetupNotice } from '@/components/shell/setup-notice';
 import { demoSignIn } from './actions';
 import { LoginForm } from './login-form';
+import { SsoButtons } from './sso-buttons';
+import { ssoProviders } from '@/lib/auth/mfa';
 
-export default async function LoginPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ next?: string }> }) {
+export default async function LoginPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ next?: string; error?: string }> }) {
   const { locale } = await params;
-  const { next } = await searchParams;
+  const { next, error: ssoError } = await searchParams;
   setRequestLocale(locale);
   if (!supabaseConfigured()) return <SetupNotice />;
   const t = await getTranslations();
@@ -34,7 +36,9 @@ export default async function LoginPage({ params, searchParams }: { params: Prom
           <CardTitle><h1 className="text-xl">{t('auth.title')}</h1></CardTitle>
         </CardHeader>
         <CardContent>
+          {(ssoError === 'sso_no_account' || ssoError === 'sso_failed') && <p role="alert" className="mb-3 text-sm text-destructive">{t(`auth.${ssoError === 'sso_no_account' ? 'ssoNoAccount' : 'ssoFailed'}`)}</p>}
           <LoginForm next={next ?? ''} />
+          <SsoButtons providers={ssoProviders()} next={next ?? ''} />
         </CardContent>
       </Card>
       {demo && personas.length > 0 && (

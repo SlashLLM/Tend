@@ -53,30 +53,33 @@ const TagSchema = z.object({
 const call = { task: 'tag' as const, schema: TagSchema, system: 'SYSTEM', prompt: 'PROMPT', promptVersion: 'tag@1', ctx: { orgId: 'org-1', observationId: 'obs-1' } };
 
 describe('model config', () => {
-  it('routes every task to GPT-6 Luna by default', () => {
-    for (const task of TASKS) expect(MODEL_MAP[task], task).toBe('gpt-6-luna');
-    for (const task of TASKS) expect(modelFor(task, {}), task).toBe('gpt-6-luna');
+  it('routes every task to Gemini 3.1 Flash-Lite by default', () => {
+    for (const task of TASKS) expect(MODEL_MAP[task], task).toBe('gemini-3.1-flash-lite');
+    for (const task of TASKS) expect(modelFor(task, {}), task).toBe('gemini-3.1-flash-lite');
   });
 
-  it('lets one task be overridden by env without touching others', () => {
-    const env = { [envKeyFor('feedback.write')]: 'gpt-6-sol' };
+  it('lets one task be overridden by env without touching others, and AI_MODEL change them all', () => {
+    const env = { [envKeyFor('feedback.write')]: 'gemini-3.5-flash' };
     expect(envKeyFor('feedback.write')).toBe('AI_MODEL_FEEDBACK_WRITE');
-    expect(modelFor('feedback.write', env)).toBe('gpt-6-sol');
-    expect(modelFor('tag', env)).toBe('gpt-6-luna');
+    expect(modelFor('feedback.write', env)).toBe('gemini-3.5-flash');
+    expect(modelFor('tag', env)).toBe('gemini-3.1-flash-lite');
+    expect(modelFor('tag', { AI_MODEL: 'gemini-3.5-flash-lite' })).toBe('gemini-3.5-flash-lite');
+    expect(modelFor('feedback.write', { ...env, AI_MODEL: 'gemini-3.5-flash-lite' })).toBe('gemini-3.5-flash');
   });
 
-  it('prices Luna at $0.10 in / $0.01 cached / $0.50 out per 1M tokens', () => {
-    expect(costUsd('gpt-6-luna', { inputTokens: 1_000_000, outputTokens: 1_000_000 })).toBeCloseTo(0.6);
-    expect(costUsd('gpt-6-luna', { inputTokens: 1_000_000, cachedInputTokens: 1_000_000 })).toBeCloseTo(0.01);
-    expect(costUsd('gpt-6-luna', { inputTokens: 1000, cachedInputTokens: 200, outputTokens: 300 })).toBeCloseTo((800 * 0.1 + 200 * 0.01 + 300 * 0.5) / 1e6);
+  it('prices Flash-Lite at $0.25 in / $0.025 cached / $1.50 out per 1M tokens', () => {
+    expect(costUsd('gemini-3.1-flash-lite', { inputTokens: 1_000_000, outputTokens: 1_000_000 })).toBeCloseTo(1.75);
+    expect(costUsd('gemini-3.1-flash-lite', { inputTokens: 1_000_000, cachedInputTokens: 1_000_000 })).toBeCloseTo(0.025);
+    expect(costUsd('gemini-3.1-flash-lite', { inputTokens: 1000, cachedInputTokens: 200, outputTokens: 300 })).toBeCloseTo((800 * 0.25 + 200 * 0.025 + 300 * 1.5) / 1e6);
     expect(costUsd('unknown-model', { inputTokens: 1 })).toBeNull();
   });
 
-  it('matches the PRD usage estimate: well under $0.10 per educator per month on Luna', () => {
-    const tagging = costUsd('gpt-6-luna', { inputTokens: 120_000, outputTokens: 15_000 })!;
-    const feedback = costUsd('gpt-6-luna', { inputTokens: 60_000, outputTokens: 8_000 })!;
-    const coach = costUsd('gpt-6-luna', { inputTokens: 180_000, cachedInputTokens: 150_000, outputTokens: 15_000 })!;
-    expect(tagging + feedback + coach).toBeLessThan(0.1);
+  it('PRD usage estimate per educator per month: about US$0.11 on Flash-Lite (the PRD budgeted < $0.10 on GPT-6 Luna)', () => {
+    const tagging = costUsd('gemini-3.1-flash-lite', { inputTokens: 120_000, outputTokens: 15_000 })!;
+    const feedback = costUsd('gemini-3.1-flash-lite', { inputTokens: 60_000, outputTokens: 8_000 })!;
+    const coach = costUsd('gemini-3.1-flash-lite', { inputTokens: 180_000, cachedInputTokens: 150_000, outputTokens: 15_000 })!;
+    expect(tagging + feedback + coach).toBeCloseTo(0.113, 2);
+    expect(tagging + feedback + coach).toBeLessThan(0.15);
   });
 });
 
@@ -87,16 +90,16 @@ describe('runObject', () => {
     const res = await gw.runObject(call);
     expect(res.object.tags[0]).toEqual({ indicator: '3.3.4', level: 2, valence: 'glow', confidence: 0.86 });
     expect(res.attempts).toBe(1);
-    expect(resolved).toEqual(['gpt-6-luna']);
+    expect(resolved).toEqual(['gemini-3.1-flash-lite']);
     const prompt = model.doGenerateCalls[0].prompt;
     expect(prompt[0]).toMatchObject({ role: 'system', content: 'SYSTEM' }); // static context first → prompt caching
     expect(runs).toHaveLength(1);
     expect(runs[0]).toMatchObject({
-      task: 'tag', model: 'gpt-6-luna', provider: 'openai', region: 'test-region', prompt_version: 'tag@1',
+      task: 'tag', model: 'gemini-3.1-flash-lite', provider: 'google-vertex', region: 'test-region', prompt_version: 'tag@1',
       org_id: 'org-1', observation_id: 'obs-1', ok: true, error: null,
       input_tokens: 1000, cached_input_tokens: 200, output_tokens: 300, latency_ms: 10,
     });
-    expect(runs[0].cost_usd).toBeCloseTo((800 * 0.1 + 200 * 0.01 + 300 * 0.5) / 1e6);
+    expect(runs[0].cost_usd).toBeCloseTo((800 * 0.25 + 200 * 0.025 + 300 * 1.5) / 1e6);
   });
 
   it('asks for JSON output from the model (response format = json)', async () => {
@@ -166,10 +169,10 @@ describe('runObject', () => {
   });
 
   it('uses the env override model when set', async () => {
-    const { gw, resolved, runs } = setup(scripted([JSON.stringify({ tags: [] })]), { AI_MODEL_TAG: 'gpt-6-sol' });
+    const { gw, resolved, runs } = setup(scripted([JSON.stringify({ tags: [] })]), { AI_MODEL_TAG: 'gemini-3.5-flash' });
     await gw.runObject(call);
-    expect(resolved).toEqual(['gpt-6-sol']);
-    expect(runs[0].model).toBe('gpt-6-sol');
+    expect(resolved).toEqual(['gemini-3.5-flash']);
+    expect(runs[0].model).toBe('gemini-3.5-flash');
   });
 });
 

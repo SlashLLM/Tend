@@ -318,7 +318,7 @@ describe('private data', () => {
   });
 
   it('ai_run telemetry is hidden from educators and leaders', async () => {
-    await t.db.query(`insert into public.ai_run (org_id, task, provider, model, prompt_version, ok) values ($1,'tag','openai','gpt-6-luna','v1',true)`, [ID.org]);
+    await t.db.query(`insert into public.ai_run (org_id, task, provider, model, prompt_version, ok) values ($1,'tag','google-vertex','gemini-3.1-flash-lite','v1',true)`, [ID.org]);
     expect(await count(ID.eduA1, `select 1 from public.ai_run`)).toBe(0);
     expect(await count(ID.leaderA, `select 1 from public.ai_run`)).toBe(0);
     expect(await count(ID.hq, `select 1 from public.ai_run`)).toBe(1);

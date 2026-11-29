@@ -5,12 +5,13 @@
  */
 import type { Gateway } from '../ai/gateway';
 import { enforceCitations } from './citations';
-import { cardsLuna, draftLuna, segmentLuna, tagLuna } from './luna';
+import { cardsAi, draftAi, segmentAi, tagAi } from './ai';
 import { cardsOffline, draftOffline, tagOffline } from './offline';
 import { makeRedactor, type RosterEntry } from './redact';
 import { buildIndex, type Retrieved } from './retrieve';
 import { segmentOffline, timeline } from './segment';
 import { rewrite, toneFlags } from './tone';
+import { valuesAi, valuesOffline, type ValueTag } from './values';
 import type { CaptureItem, CardDraft, EvidenceUnit, IndicatorDoc, NarrativeContent, PipelineContext, TagDraft } from './types';
 
 export const STEPS = ['transcribe', 'redact', 'segment', 'retrieve', 'tag', 'contextualise', 'draft', 'tone', 'cards', 'save', 'done'] as const;
@@ -24,42 +25,56 @@ export type PipelineInput = {
   docs: IndicatorDoc[];
   ctx: PipelineContext;
   lastLevels: string;
+  /** Agape TRUE values lens, when the centre switched it on (PRD M4). */
+  valuesLens?: boolean;
 };
 
 export type PipelineOutput = {
   units: (EvidenceUnit & { id: string })[];
   tags: (TagDraft & { unitId: string })[];
+  valueTags: (ValueTag & { unitId: string })[];
   narrative: NarrativeContent;
   cards: CardDraft[];
   toneFlags: number;
   removedSentences: number;
-  mode: 'luna' | 'offline';
+  mode: 'ai' | 'offline';
 };
 
 export type PipelineDeps = {
   gateway: Gateway | null;
   setStep: (s: Step) => Promise<void> | void;
   newId: () => string;
+  /** Optional second-pass transcription (needs the STT key); returns the items with better transcripts. */
+  retranscribe?: (items: CaptureItem[]) => Promise<CaptureItem[]>;
 };
 
 export async function runPipeline(input: PipelineInput, deps: PipelineDeps): Promise<PipelineOutput> {
   const gw = deps.gateway;
   const ids = { orgId: input.orgId, observationId: input.observationId };
 
-  // 1 · transcribe — chunk transcripts already stored at capture time; notes are typed/dictated.
+  // 1 · transcribe — live clip transcripts were stored at capture time; with an STT key every clip is
+  //     re-transcribed with the more accurate model (never fatal: a clip keeps its live text).
   await deps.setStep('transcribe');
+  let captured = input.items;
+  if (deps.retranscribe) {
+    try {
+      captured = await deps.retranscribe(input.items);
+    } catch {
+      captured = input.items;
+    }
+  }
 
   // 2 · redact every piece of text before any model sees it
   await deps.setStep('redact');
   const redact = makeRedactor(input.roster);
-  const items = input.items.map((i) => ({ ...i, text: i.text ? redact(i.text) : i.text, transcript: i.transcript ? redact(i.transcript) : i.transcript }));
+  const items = captured.map((i) => ({ ...i, text: i.text ? redact(i.text) : i.text, transcript: i.transcript ? redact(i.transcript) : i.transcript }));
 
   // 3 · segment
   await deps.setStep('segment');
   let units: EvidenceUnit[] = segmentOffline(items);
   if (gw && units.length > 0) {
     try {
-      const segs = await segmentLuna(gw, timeline(items).map((p) => ({ t: p.t, text: p.text })), ids);
+      const segs = await segmentAi(gw, timeline(items).map((p) => ({ t: p.t, text: p.text })), ids);
       const offline = units;
       units = segs.map((s, idx) => ({ idx, text: redact(s.text), start_ms: s.start_ms, end_ms: Math.max(s.end_ms, s.start_ms), capture_item_ids: [], starred: false }));
       // carry ★ moments / photos from the offline segmentation by time overlap
@@ -84,11 +99,11 @@ export async function runPipeline(input: PipelineInput, deps: PipelineDeps): Pro
   // 5 · tag (shortlist only)
   await deps.setStep('tag');
   let tags: TagDraft[] = [];
-  let mode: 'luna' | 'offline' = 'offline';
+  let mode: 'ai' | 'offline' = 'offline';
   if (gw) {
     try {
-      tags = await tagLuna(gw, units, shortlists, docMap, { ...input.ctx, ...ids });
-      mode = 'luna';
+      tags = await tagAi(gw, units, shortlists, docMap, { ...input.ctx, ...ids });
+      mode = 'ai';
     } catch {
       tags = tagOffline(units, (u) => shortlists.get(u.idx) ?? [], docMap);
     }
@@ -98,6 +113,12 @@ export async function runPipeline(input: PipelineInput, deps: PipelineDeps): Pro
   // Final guard: nothing outside the shortlist, ever.
   tags = tags.filter((t) => (shortlists.get(t.unitIdx) ?? []).some((r) => r.code === t.indicator) && docMap.has(t.indicator));
 
+  // 5b · optional second lens: Agape TRUE values (never mixed into QTT tags)
+  let valueTags: ValueTag[] = [];
+  if (input.valuesLens) {
+    valueTags = gw && mode === 'ai' ? await valuesAi(gw, units, ids).catch(() => valuesOffline(units)) : valuesOffline(units);
+  }
+
   // 6 · contextualise (focus, goals, last levels are passed into drafting)
   await deps.setStep('contextualise');
 
@@ -105,9 +126,9 @@ export async function runPipeline(input: PipelineInput, deps: PipelineDeps): Pro
   // call and run alongside it instead of after it.
   await deps.setStep('draft');
   const draftReady = (async (): Promise<NarrativeContent> => {
-    if (gw && mode === 'luna') {
+    if (gw && mode === 'ai') {
       try {
-        return await draftLuna(
+        return await draftAi(
           gw,
           withIds.map((u) => ({ id: u.id, text: u.text })),
           tags.map((t) => ({ ...t, unitId: unitIds.get(t.unitIdx)!, name: docMap.get(t.indicator)!.name })),
@@ -122,9 +143,9 @@ export async function runPipeline(input: PipelineInput, deps: PipelineDeps): Pro
   const growTags = tags.filter((t) => t.valence === 'grow' && t.confidence >= 0.55);
   const uniqueGrows = growTags.filter((t, i) => growTags.findIndex((x) => x.indicator === t.indicator) === i);
   const cardsReady = (async (): Promise<CardDraft[]> => {
-    if (gw && mode === 'luna' && uniqueGrows.length) {
+    if (gw && mode === 'ai' && uniqueGrows.length) {
       try {
-        return await cardsLuna(gw, uniqueGrows.slice(0, 2).map((t) => ({ indicator: docMap.get(t.indicator)!, level: t.level, evidence: units.find((u) => u.idx === t.unitIdx)!.text })), { ...input.ctx, ...ids });
+        return await cardsAi(gw, uniqueGrows.slice(0, 2).map((t) => ({ indicator: docMap.get(t.indicator)!, level: t.level, evidence: units.find((u) => u.idx === t.unitIdx)!.text })), { ...input.ctx, ...ids });
       } catch {
         /* fall through to the offline cards */
       }
@@ -158,6 +179,7 @@ export async function runPipeline(input: PipelineInput, deps: PipelineDeps): Pro
   return {
     units: withIds,
     tags: tags.map((t) => ({ ...t, unitId: unitIds.get(t.unitIdx)! })),
+    valueTags: valueTags.filter((v) => unitIds.has(v.unitIdx)).map((v) => ({ ...v, unitId: unitIds.get(v.unitIdx)! })),
     narrative,
     cards,
     toneFlags: flagged,

@@ -1,13 +1,14 @@
 'use client';
 import { CalendarPlus, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Letter, LetterTitle } from '@/components/home/letter';
 import { requestObservation, resolveObservationRequest } from '@/app/actions/observation';
+import { useBusy } from '@/lib/use-busy';
 
 const MAX = 300;
 
@@ -16,7 +17,7 @@ const MAX = 300;
  * On Home it is the one letter you write yourself; once sent it waits in the letterbox until answered.
  */
 export function RequestObservation({ open, index = 0 }: { open: { id: string; note: string | null; created_at?: string | null } | null; index?: number }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const [note, setNote] = useState('');
   const t = useTranslations('requestObs');
   const tc = useTranslations('common');

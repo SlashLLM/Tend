@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, NotebookPen, Sparkles } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { areaName, indicatorName } from '@/lib/i18n/content';
@@ -15,14 +15,20 @@ import { createClient } from '@/lib/supabase/server';
 import { Suggestions } from './suggestions';
 import { CoachDigest } from './coach-digest';
 import { ProposedActions } from './proposed-actions';
+import { PlanHistory } from '@/components/growth/plan-history';
 import { pageTitle } from '@/lib/i18n/meta';
+import { redirect as goTo } from 'next/navigation';
+import { isMentorOnly } from '@/lib/auth/roles';
+import { getSession } from '@/lib/auth/session';
 
 export const generateMetadata = pageTitle('educator360');
 
 
 export default async function Educator360({ params }: { params: Promise<{ id: string }> }) {
+  if (isMentorOnly((await getSession())!.memberships)) goTo('/observe');
   const { id } = await params;
   const supabase = await createClient();
+  const me = (await getSession())!;
   const locale = await getLocale();
   const area = (code: string) => areaName(locale, code, SUBDOMAIN_NAMES[code] ?? code);
   const t = await getTranslations('e360');
@@ -32,12 +38,14 @@ export default async function Educator360({ params }: { params: Promise<{ id: st
   const format = await getFormatter();
   const { data: person } = await supabase.from('app_user').select('id, full_name, profile:educator_profile(years_experience, title:occupational_title_id(name))').eq('id', id).maybeSingle();
   if (!person) notFound();
-  const [plans, lna, { data: obs }, { data: indicators }, { data: tried }] = await Promise.all([
+  const [plans, lna, { data: obs }, { data: indicators }, { data: tried }, { data: shared }] = await Promise.all([
     loadPlans(supabase, id, locale),
     loadLnaState(supabase, id),
     supabase.from('observation').select('id, title, status, scheduled_at').eq('educator_id', id).order('scheduled_at', { ascending: false }).limit(12),
     supabase.from('indicator').select('code, name, framework_version!inner(status)').in('domain_code', ['1', '2', '3']).eq('framework_version.status', 'active').order('code'),
     supabase.from('strategy_attempt').select('id, tried_on').eq('educator_id', id).order('tried_on', { ascending: false }).limit(50),
+    // Journal entries the educator chose to share (private ones are never readable by leaders: RLS).
+    supabase.from('reflection').select('id, body, created_at').eq('educator_id', id).eq('visibility', 'shared').is('observation_id', null).order('created_at', { ascending: false }).limit(5),
   ]);
   const { data: suggestions } = plans.active
     ? await supabase.from('idp_suggestion').select('id, kind, payload, goal:idp_goal_id(indicator:indicator_id(code, name), current_level, target_level)').eq('status', 'pending').eq('idp_id', plans.active.id)
@@ -53,7 +61,8 @@ export default async function Educator360({ params }: { params: Promise<{ id: st
     <>
       <Link href="/educators" className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" aria-hidden /> {t('back')}</Link>
       <PageHeader dateline={t('dateline', { title: prof?.title?.name ?? te('educator'), years: prof?.years_experience != null ? te('years', { n: prof.years_experience }) : '—' })} title={person.full_name}
-        subtitle={t('subtitle', { tried: (tried ?? []).length, shared: (obs ?? []).filter((o) => ['shared', 'acknowledged', 'discussed'].includes(o.status)).length })} />
+        subtitle={t('subtitle', { tried: (tried ?? []).length, shared: (obs ?? []).filter((o) => ['shared', 'acknowledged', 'discussed'].includes(o.status)).length })}
+        actions={<Link href={`/educators/${id}/summary`} className="inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline">{t('summaryLink')}</Link>} />
 
       {mySuggestions.length > 0 && (
         <section className="mb-8" aria-labelledby="sugg">
@@ -67,7 +76,7 @@ export default async function Educator360({ params }: { params: Promise<{ id: st
           {plans.draft && (
             <section aria-labelledby="draft">
               <SectionTitle id="draft">{t('draftPlan', { name: person.full_name.split(' ')[0] })}</SectionTitle>
-              <IdpEditor plan={plans.draft} viewer="leader" indicatorOptions={(indicators ?? []).map((i) => ({ code: i.code, name: indicatorName(locale, i.code, i.name) }))} educatorName={person.full_name} />
+              <IdpEditor plan={plans.draft} viewer="leader" indicatorOptions={(indicators ?? []).map((i) => ({ code: i.code, name: indicatorName(locale, i.code, i.name) }))} educatorName={person.full_name} me={{ id: me.userId, name: me.profile.full_name }} />
             </section>
           )}
           <section aria-labelledby="goals">
@@ -108,6 +117,7 @@ export default async function Educator360({ params }: { params: Promise<{ id: st
               </div>
             </section>
           )}
+          <PlanHistory supabase={supabase} educatorId={id} locale={locale} viewer="leader" />
         </div>
 
         <aside className="grid content-start gap-6">
@@ -120,7 +130,22 @@ export default async function Educator360({ params }: { params: Promise<{ id: st
             </section>
           )}
           {plans.active && <ProposedActions idpId={plans.active.id} />}
-          <CoachDigest educatorId={id} />
+          <section className="tend-card p-5" aria-labelledby="shared-reflections">
+            <SectionTitle id="shared-reflections" count={(shared ?? []).length}><NotebookPen className="mr-1.5 inline size-4" aria-hidden />{t('sharedReflections')}</SectionTitle>
+            {(shared ?? []).length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('noSharedReflections', { name: person.full_name.split(' ')[0] })}</p>
+            ) : (
+              <ul className="grid gap-3">
+                {(shared ?? []).map((r) => (
+                  <li key={r.id} className="grid gap-0.5 text-sm">
+                    <time dateTime={r.created_at} className="text-xs tabular-nums text-muted-foreground">{format.dateTime(new Date(r.created_at), { day: 'numeric', month: 'short' })}</time>
+                    <p className="whitespace-pre-wrap">{r.body}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <CoachDigest educatorId={id} educatorFirstName={person.full_name.split(' ')[0]} />
           <section className="tend-card p-5" aria-labelledby="timeline">
             <SectionTitle id="timeline">{t('timeline')}</SectionTitle>
             <ol className="grid gap-2">

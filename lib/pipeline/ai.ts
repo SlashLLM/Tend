@@ -1,5 +1,5 @@
 /**
- * GPT-6 Luna versions of the pipeline steps. Every output is schema-validated; tag indicators are
+ * AI (Gemini) versions of the pipeline steps. Every output is schema-validated; tag indicators are
  * constrained to the per-unit shortlist; the citation filter and Tone Guard run afterwards in code.
  */
 import { z } from 'zod';
@@ -13,7 +13,7 @@ const V = { segment: 'segment@1', tag: 'tag@1', draft: 'feedback.write@1', cards
 const COMMON =
   'You support preschool educators in Singapore using ECDA’s Quality Teaching Tool (QTT). QTT is a growth tool, never an appraisal: never give scores, averages, ranks or comparisons with other educators. Never name or diagnose children; refer to them as Child A, Child B. Use plain words (about a 12-year-old reading level).';
 
-export async function segmentLuna(gw: Gateway, transcript: { t: number; text: string }[], ctx: { orgId: string; observationId: string }) {
+export async function segmentAi(gw: Gateway, transcript: { t: number; text: string }[], ctx: { orgId: string; observationId: string }) {
   const schema = z.object({
     units: z.array(z.object({ text: z.string().min(3).max(400), start_ms: z.number().int().min(0), end_ms: z.number().int().min(0) })).min(1).max(40),
   });
@@ -28,7 +28,7 @@ export async function segmentLuna(gw: Gateway, transcript: { t: number; text: st
   return object.units;
 }
 
-export async function tagLuna(
+export async function tagAi(
   gw: Gateway,
   units: EvidenceUnit[],
   shortlists: Map<number, Retrieved[]>,
@@ -76,7 +76,7 @@ export async function tagLuna(
 
 const SentenceSchema = z.object({ text: z.string().min(3).max(400), evidence_ids: z.array(z.string()).min(1) });
 
-export async function draftLuna(
+export async function draftAi(
   gw: Gateway,
   units: { id: string; text: string }[],
   tags: (TagDraft & { unitId: string; name: string })[],
@@ -108,7 +108,7 @@ Return JSON {"glows":[{"text","evidence_ids"}],"grows":[…],"next_step":{"text"
   return object;
 }
 
-export async function cardsLuna(gw: Gateway, grows: { indicator: IndicatorDoc; level: number; evidence: string }[], ctx: PipelineContext & { orgId: string; observationId: string }): Promise<CardDraft[]> {
+export async function cardsAi(gw: Gateway, grows: { indicator: IndicatorDoc; level: number; evidence: string }[], ctx: PipelineContext & { orgId: string; observationId: string }): Promise<CardDraft[]> {
   if (grows.length === 0) return [];
   const schema = z.object({
     cards: z.array(z.object({
@@ -129,7 +129,7 @@ export async function cardsLuna(gw: Gateway, grows: { indicator: IndicatorDoc; l
 }
 
 /** Developmental rewrite for a flagged sentence (Tone Guard suggestion). */
-export async function toneRewriteLuna(gw: Gateway, sentence: string, ctx: { orgId: string; observationId: string }) {
+export async function toneRewriteAi(gw: Gateway, sentence: string, ctx: { orgId: string; observationId: string }) {
   const { object } = await gw.runObject({
     task: 'tone',
     schema: z.object({ rewrite: z.string().min(3).max(400) }),

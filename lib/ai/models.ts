@@ -1,21 +1,24 @@
 /**
  * Which model runs which task, and what it costs.
- * GPT-6 Luna for everything (low cost). To move one task to a stronger model
- * (e.g. if the golden set fails on Day 4), change one line here or set
- * AI_MODEL_<TASK> in the environment (e.g. AI_MODEL_FEEDBACK_WRITE=gpt-6-sol).
+ *
+ * Gemini 3.1 Flash-Lite on Vertex AI for everything: the cheapest current Gemini text model that still
+ * handles structured JSON, tagging and coaching well. To move one task to a stronger model (e.g. if
+ * the golden set fails), change one line here or set AI_MODEL_<TASK> in the environment, e.g.
+ * AI_MODEL_FEEDBACK_WRITE=gemini-3.5-flash. Not every model is offered in every region — check that
+ * a model id is available in GOOGLE_VERTEX_LOCATION (pnpm ai:smoke does this).
  */
 export const TASKS = [
   'segment', 'tag', 'tone', 'feedback.write', 'cards', 'coach', 'coach.guard', 'digest', 'agenda', 'lna.snapshot', 'help', 'catalogue.tag',
 ] as const;
 export type Task = (typeof TASKS)[number];
 
-export const DEFAULT_MODEL = 'gpt-6-luna';
+export const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
 
 export const MODEL_MAP: Record<Task, string> = {
   segment: DEFAULT_MODEL,
   tag: DEFAULT_MODEL,
   tone: DEFAULT_MODEL,
-  'feedback.write': DEFAULT_MODEL, // fallback if the quality gate fails: 'gpt-6-sol'
+  'feedback.write': DEFAULT_MODEL, // fallback if the quality gate fails: 'gemini-3.5-flash'
   cards: DEFAULT_MODEL,
   coach: DEFAULT_MODEL,
   'coach.guard': DEFAULT_MODEL,
@@ -26,10 +29,13 @@ export const MODEL_MAP: Record<Task, string> = {
   'catalogue.tag': DEFAULT_MODEL,
 };
 
-/** US$ per 1M tokens (standard tier, third-party reported Nov 2026 — verify on OpenAI's pricing page). */
+/**
+ * US$ per 1M text tokens, standard tier. Third-party reported list prices, Nov 2026 — verify on
+ * Google Cloud's Vertex AI pricing page before budgeting. Cached input assumed at 10% of input.
+ */
 export const PRICES: Record<string, { input: number; cachedInput: number; output: number }> = {
-  'gpt-6-luna': { input: 0.1, cachedInput: 0.01, output: 0.5 },
-  'gpt-6-sol': { input: 2, cachedInput: 0.2, output: 10 },
+  'gemini-3.1-flash-lite': { input: 0.25, cachedInput: 0.025, output: 1.5 },
+  'gemini-3.5-flash-lite': { input: 0.3, cachedInput: 0.03, output: 2.5 },
 };
 
 export function envKeyFor(task: Task) {
@@ -37,7 +43,7 @@ export function envKeyFor(task: Task) {
 }
 
 export function modelFor(task: Task, env: Record<string, string | undefined> = process.env): string {
-  return env[envKeyFor(task)] || MODEL_MAP[task];
+  return env[envKeyFor(task)] || env.AI_MODEL || MODEL_MAP[task];
 }
 
 export type Usage = { inputTokens?: number; cachedInputTokens?: number; outputTokens?: number };

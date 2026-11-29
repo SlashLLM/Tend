@@ -1,7 +1,7 @@
 'use client';
 import { Check, MessageSquarePlus, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,6 +9,7 @@ import { FeedbackCard } from '@/components/tend/feedback-card';
 import { formatMs } from '@/lib/levels';
 import type { NarrativeContent } from '@/lib/pipeline/types';
 import { respond } from '@/app/actions/feedback';
+import { useBusy } from '@/lib/use-busy';
 
 type Props = {
   obsId: string;
@@ -26,7 +27,7 @@ export function FeedbackView({ obsId, content, units, responded }: Props) {
   const [ctxFor, setCtxFor] = useState<string | null>(null);
   const [ctx, setCtx] = useState('');
   const [thumb, setThumb] = useState<string | null>(responded.findLast?.((r) => r.kind === 'thumbs')?.value ?? null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('feedbackPage');
   const tc = useTranslations('common');
   const byId = new Map(units.map((u) => [u.id, u]));

@@ -24,8 +24,17 @@ export function primaryArea(memberships: Membership[]): Area | null {
 
 export function homePathFor(memberships: Membership[]): string {
   const area = primaryArea(memberships);
+  if (area === 'leader' && isMentorOnly(memberships)) return '/observe';
   return area ? HOME[area] : '/no-access';
 }
+
+/** A mentor who is not also a centre leader: observes under the leader's rules (PRD M4), sees no centre-wide views. */
+export function isMentorOnly(memberships: Membership[]): boolean {
+  return memberships.some((m) => m.role === 'mentor') && !memberships.some((m) => m.role === 'leader');
+}
+
+/** The leader-area pages a mentor may use. */
+export const MENTOR_PAGES = ['/observe', '/reviews', '/settings'] as const;
 
 /** Which roles may open each area. */
 const AREA_ROLES: Record<Area, Role[]> = {

@@ -1,16 +1,17 @@
 'use client';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { resetUserPassword } from '@/app/actions/admin';
 import { TempPassword } from './temp-password';
+import { useBusy } from '@/lib/use-busy';
 
 export function ResetPasswordButton({ userId, name }: { userId: string; name: string }) {
   const [stage, setStage] = useState<'idle' | 'confirm'>('idle');
   const [temp, setTemp] = useState<string | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useBusy();
   const t = useTranslations('admin');
   const tc = useTranslations('common');
 

@@ -39,8 +39,8 @@ describe('navigation', () => {
   });
 
   it('HQ sees Network · Framework Registry · Programmes; admin gets no Network (PRD access table: no heatmap)', () => {
-    expect(NAV.hq.map((i) => i.href)).toEqual(['/network', '/registry', '/programmes']);
-    expect(NAV.admin.map((i) => i.href)).toEqual(['/registry', '/programmes', '/admin']);
+    expect(NAV.hq.map((i) => i.href)).toEqual(['/network', '/registry', '/programmes', '/onboarding-progress']);
+    expect(NAV.admin.map((i) => i.href)).toEqual(['/registry', '/programmes', '/admin', '/onboarding-progress']);
   });
 
   it('a URL path cannot be claimed by two route groups', () => {

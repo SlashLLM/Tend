@@ -35,7 +35,7 @@ Strengths: ${s.strengths.map((x) => SUBDOMAIN_NAMES[x.subdomain]).join('; ')}
 Growth areas: ${s.growth_areas.map((x) => SUBDOMAIN_NAMES[x.subdomain]).join('; ')}
 Return JSON {"summary": "..."}.`,
     });
-    return { summary: object.summary, mode: 'luna' as const };
+    return { summary: object.summary, mode: 'ai' as const };
   } catch {
     return { summary: offlineLnaSummary(s), mode: 'offline' as const };
   }
