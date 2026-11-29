@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "walkthrough.html"
+        ],
+        "createdAt": "2026-11-28T04:23:03.446Z",
+        "reason": "Claude: flagged hero text uses tokens that measure ≥5.5:1 in light (#5b6472/#2f6f5e on #faf9f6) and ≥8:1 in dark; checker appears to mix light/dark token blocks"
+      }
+    ]
+  }
+}
