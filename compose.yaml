@@ -1,0 +1,42 @@
+# docker compose --env-file .env.local up -d --build
+# Both the build and the container use the Supabase project named in that env file.
+services:
+  tend:
+    image: tend:latest
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL:?set it in the env file}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY:?set it in the env file}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+        NEXT_PUBLIC_SSO_PROVIDERS: ${NEXT_PUBLIC_SSO_PROVIDERS:-}
+    ports:
+      - "${TEND_PORT:-3000}:3000"
+    # Only what the app reads, so the database password in .env.local stays out of the container.
+    # Names without a value are taken from the env file, and left unset if missing there.
+    environment:
+      - SUPABASE_SERVICE_ROLE_KEY
+      - DEMO_MODE
+      - MFA_REQUIRED_ROLES
+      - CRON_SECRET
+      - GOOGLE_VERTEX_PROJECT
+      - GOOGLE_VERTEX_LOCATION
+      - GOOGLE_CLIENT_EMAIL
+      - GOOGLE_PRIVATE_KEY
+      - AI_MODEL
+      - AI_MODEL_SEGMENT
+      - AI_MODEL_TAG
+      - AI_MODEL_TONE
+      - AI_MODEL_FEEDBACK_WRITE
+      - AI_MODEL_CARDS
+      - AI_MODEL_COACH
+      - AI_MODEL_COACH_GUARD
+      - AI_MODEL_DIGEST
+      - AI_MODEL_AGENDA
+      - AI_MODEL_LNA_SNAPSHOT
+      - AI_MODEL_HELP
+      - AI_MODEL_CATALOGUE_TAG
+      - AI_STT_MODEL
+      - AI_STT_FINAL_MODEL
+    init: true
+    restart: unless-stopped

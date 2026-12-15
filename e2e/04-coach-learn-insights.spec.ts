@@ -107,7 +107,7 @@ test.describe.serial('Day 5–6 · Coach, Reflect, Learn, Insights, Metrics, HQ,
     // Farah, not Ravi: an upcoming observation hides Ravi's "ask your leader" card that 07-request tests.
     await page.getByLabel('Educator').selectOption({ label: 'Farah Ismail' });
     await page.getByLabel('Activity').fill('Block play');
-    await page.getByLabel('When (Singapore time)').fill('2026-12-01T10:00');
+    await page.getByLabel('When (Singapore time)').fill(`${new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10)}T10:00`);
     await page.getByRole('button', { name: 'Schedule' }).click();
     await expect(page.getByText(/Scheduled/)).toBeVisible();
     await expect(page.getByRole('link', { name: /Farah Ismail · Block play/ })).toBeVisible();

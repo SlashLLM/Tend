@@ -1,0 +1,26 @@
+# Secrets: never send env files to the build
+.env*
+**/*.pem
+seed.users.json
+
+.git
+.next
+.vercel
+.impeccable
+node_modules
+out
+build
+coverage
+*.tsbuildinfo
+
+# Not needed to build the app
+demo
+e2e
+test-results
+playwright-report
+walkthrough.html
+*.md
+*.pdf
+Dockerfile
+compose.yaml
+.dockerignore
