@@ -1,6 +1,7 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import type { NextRequest } from 'next/server';
 import { homePathFor, safeNext, type Membership } from '@/lib/auth/roles';
 import { setLocaleCookie } from '@/lib/i18n/locale-cookie';
+import { relativeRedirect } from '@/lib/relative-redirect';
 import { toLocale } from '@/i18n/routing';
 import { createClient } from '@/lib/supabase/server';
 
@@ -11,7 +12,7 @@ import { createClient } from '@/lib/supabase/server';
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const code = url.searchParams.get('code');
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/login?error=${reason}`, url.origin));
+  const fail = (reason: string) => relativeRedirect(`/login?error=${reason}`);
   if (!code) return fail('sso_failed');
   const supabase = await createClient();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
@@ -28,5 +29,5 @@ export async function GET(req: NextRequest) {
   await setLocaleCookie(l);
   const home = homePathFor((ms ?? []) as Membership[]);
   const dest = safeNext(url.searchParams.get('next'), l === 'en' ? home : `/${l}${home}`);
-  return NextResponse.redirect(new URL(dest, url.origin));
+  return relativeRedirect(dest);
 }

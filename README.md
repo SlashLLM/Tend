@@ -39,6 +39,21 @@ Set `GOOGLE_VERTEX_PROJECT` and a service account (see `.env.example`) in `.env.
 
 > Residency: with the Singapore region, Vertex AI processes prompts and audio in Singapore. Confirm the chosen model is offered there (`pnpm ai:smoke`) before relying on it. The demo uses synthetic data only.
 
+## Run it in Docker
+
+```bash
+docker compose --env-file .env.local up -d --build   # http://localhost:3000 (TEND_PORT=8080 to change it)
+docker compose --env-file .env.local logs -f
+docker compose --env-file .env.local down
+```
+
+- **One image per Supabase project.** Next.js writes the `NEXT_PUBLIC_*` values into the bundle during the build, so rebuild to change them. Secrets are read when the container starts and are never in the image. The database is not in the image: apply migrations separately.
+- **The env file decides which database you use**, for the build and the container alike. Use the same file for both.
+- **A local Supabase (`127.0.0.1`) is not reachable from inside the container**; use a hosted project, or `pnpm dev`.
+- **Hosting needs HTTPS** in front of port 3000: browsers only allow the microphone, camera and offline mode on HTTPS (or localhost). The proxy must pass the `Host` and `X-Forwarded-Proto` headers.
+- **Scheduled jobs**: `vercel.json` crons only run on Vercel. Elsewhere, set `CRON_SECRET` and call each path from the host's scheduler, on one deployment only: `curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://<host>/api/cron/nudges` (also `media-retention` and `catalogue-sync`).
+- A new runtime setting must be added to the `environment` list in `compose.yaml`.
+
 ## The 5-minute demo path
 
 1. **Aisha** → Home → *Choose what I'd like feedback on* → pick 3.3.4.
