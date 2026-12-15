@@ -8,7 +8,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS deps
 RUN npm install -g pnpm@11.5.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --store-dir /pnpm/store
+RUN pnpm install --frozen-lockfile
 
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
